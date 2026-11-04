@@ -8,7 +8,8 @@ Usage:
 Rules:
   - Only notes whose frontmatter has `publish: true` are built. Everything else is ignored.
   - Category: `카테고리:` (one of CATEGORY_ORDER) wins; otherwise mapped from the `분류:` prefix.
-  - Only `개념/*.md` is scanned (guides under `문서/` stay unpublished).
+  - `개념/*.md` and `문서/**/*.md` are scanned; `문서/` notes are listed as 가이드.
+  - ```mermaid blocks render as diagrams via mermaid.js.
   - The build aborts if any publishable note matches the secret patterns below
     (credentials, hosts, and company identifiers such as table, queue or account names)
     (IP addresses, internal hostnames, credentials). Fix the note, then rebuild.
@@ -20,7 +21,8 @@ import argparse, datetime, glob, html, io, os, re, shutil, subprocess, sys, temp
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO_URL = 'https://github.com/Zoe-Choi/obsidian_public.git'
-SOURCES = [('개념', '개념')]
+SOURCES = [('개념', '개념'), ('문서', '가이드')]
+MERMAID_JS = 'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs'
 
 # category by `분류` prefix; first match wins, else '기타'
 CATEGORY_RULES = [
@@ -112,6 +114,9 @@ def md_to_html(text):
                 code.append(lines[i])
                 i += 1
             i += 1
+            if lang == 'mermaid':
+                out.append('<pre class="mermaid">%s</pre>' % esc('\n'.join(code)))
+                continue
             cls = ' class="lang-%s"' % esc(lang) if lang else ''
             out.append('<pre><code%s>%s</code></pre>' % (cls, esc('\n'.join(code))))
             continue
@@ -227,7 +232,7 @@ def scan_secrets(path, text):
 def load_notes(src):
     notes, problems = [], []
     for sub, kind in SOURCES:
-        for path in sorted(glob.glob(os.path.join(src, sub, '*.md'))):
+        for path in sorted(glob.glob(os.path.join(src, sub, '**', '*.md'), recursive=True)):
             raw = read(path)
             meta, body = parse_frontmatter(raw)
             if meta.get('publish', '').lower() != 'true':
@@ -261,6 +266,9 @@ def site_chrome(index):
 
 def page(chrome, title, body):
     head, icons, nav, footer = chrome
+    if 'class="mermaid"' in body:
+        body += ('\n<script type="module">import mermaid from "%s";'
+                 'mermaid.initialize({startOnLoad:true,theme:"neutral"});</script>' % MERMAID_JS)
     return '''<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -305,7 +313,7 @@ def list_body(notes):
       <div class="notes-head rv">
         <span class="eyebrow">노트</span>
         <h1>개념 정리</h1>
-        <p class="lead">데이터 엔지니어링 개념을 한 줄 정의, 자세히, 왜 중요한지, 예시 순으로 정리합니다.</p>
+        <p class="lead">데이터 엔지니어링 개념과 기술 검토 기록을 정리합니다.</p>
       </div>
       <div class="chips rv">%s</div>
       <ul class="note-list rv">

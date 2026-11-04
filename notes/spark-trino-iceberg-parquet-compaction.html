@@ -137,6 +137,8 @@ FROM iceberg.&lt;schema&gt;.&lt;table&gt;$files;</code></pre>
 <hr>
 <h2>8. 한 줄 정리</h2>
 <ul><li>Parquet는 파일 포맷</li><li>Iceberg는 테이블 포맷</li><li>Spark는 대량 변환 엔진</li><li>Trino는 대화형 SQL 엔진</li><li>ClickHouse는 OLAP용 분석 DB</li><li>Kafka는 스트림 버퍼와 전달 계층</li></ul>
+<h2>rewrite_data_files target/min/max 관계 (2026-10-20 추가)</h2>
+<ul><li><code>target-file-size-bytes</code>(기본 512MB): 다시 쓸 때 만들어 낼 파일 크기</li><li><code>min-file-size-bytes</code>(기본 target x 0.75): 이보다 작으면 합치기 대상</li><li><code>max-file-size-bytes</code>(기본 target x 1.8): 이보다 크면 쪼개기 대상. "넘으면 안 해도 됨"이 아니라 반대</li><li>min~max 사이는 적정 구간으로 손대지 않음. <code>min-input-files</code>(기본 5) 이상 모여야 그룹 재작성</li><li><code>SizeBasedFileRewriter.init()</code>이 <code>target &lt; max</code>, <code>min &lt; target</code>을 강한 부등호로 검증. 같으면 새로 쓴 target 크기 파일이 곧바로 재작성 후보가 되어 무한 루프라 CALL 자체를 거부</li><li>실제 사례: <code>MAX_FILE_SIZE_RATIO=1.0</code>으로 두 값이 536870912로 같아 2026-06-10부터 08-24까지 모든 컴팩션이 거부됨. 예외를 경고로 삼켜 dev·운영 모두 녹색. mock Spark 단위 테스트는 SQL 문자열만 검사해 못 잡음. 07-31 실패 승격 후 드러나 1.8로 수정, 테스트는 <code>max &gt; target</code> 관계 단언으로 교체</li></ul>
       </article>
     </div>
   </section>

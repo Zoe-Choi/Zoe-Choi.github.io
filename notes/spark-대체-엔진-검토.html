@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spark 대체 엔진 검토 · Zoe Choi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="notes-body">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="i-arrow-right" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></g>
+<g id="i-arrow-left" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></g>
+<g id="i-arrow-up-right" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></g>
+<g id="i-chevron-right" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></g>
+<g id="i-mail" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></g>
+<g id="i-github" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.7A5.2 5.2 0 0 0 19.9 5a4.9 4.9 0 0 0-.1-3.6s-1.1-.3-3.7 1.4a12.7 12.7 0 0 0-6.6 0C6.9 1.1 5.8 1.4 5.8 1.4A4.9 4.9 0 0 0 5.7 5 5.2 5.2 0 0 0 4.3 8.8c0 5.2 3.2 6.4 6.2 6.7a3.4 3.4 0 0 0-.9 2.6V22"/></g>
+<g id="i-linkedin" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="3"/><line x1="7.3" y1="10.4" x2="7.3" y2="17"/><circle cx="7.3" cy="7.1" r="1"/><path d="M11.4 17v-6.6M11.4 13.2c0-1.6 1-2.8 2.6-2.8s2.6 1.1 2.6 2.9V17"/></g>
+<g id="i-book" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></g>
+<g id="i-target" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></g>
+<g id="i-spark" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></g>
+<g id="i-code" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></g>
+<g id="i-db" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g>
+<g id="i-flow" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="7" height="5" rx="1.5"/><rect x="15" y="16" width="7" height="5" rx="1.5"/><path d="M5.5 8v7a3 3 0 0 0 3 3H15"/></g>
+<g id="i-layers" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></g>
+<g id="i-cap" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5"/></g>
+<g id="i-msg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-4-.9L3 21l1.9-4.9A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></g>
+</defs></svg>
+<nav class="nav">
+  <div class="nav__inner">
+    <a class="brand" href="../index.html">
+      <span class="brand__mark">ZC</span>
+      <span class="ko">최재연</span><span class="en">Zoe Choi</span>
+    </a>
+    <div class="nav__links">
+      <a href="../index.html#about"><span class="ko">소개</span><span class="en">About</span></a>
+      <a href="../index.html#skills"><span class="ko">기술</span><span class="en">Skills</span></a>
+      <a href="../index.html#architecture"><span class="ko">구조</span><span class="en">Architecture</span></a>
+      <a href="../index.html#projects"><span class="ko">프로젝트</span><span class="en">Projects</span></a>
+      <a href="../index.html#operations"><span class="ko">운영 기록</span><span class="en">Operations</span></a>
+      <a href="../index.html#career"><span class="ko">경력</span><span class="en">Career</span></a>
+      <a href="../index.html#contact"><span class="ko">연락</span><span class="en">Contact</span></a>
+      <a href="index.html" class="nav__ext"><span class="ko">노트</span><span class="en">Notes</span><svg viewBox="0 0 24 24"><use href="../index.html#i-arrow-up-right"/></svg></a>
+    </div>
+    
+  </div>
+</nav>
+
+<main class="notes-main">
+  <section class="band band--white">
+    <div class="wrap">
+      <a class="backlink" href="index.html"><svg viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg>노트 목록</a>
+      <div class="note-head rv">
+        <span class="eyebrow">Spark · YARN · 가이드</span>
+        <h1>Spark 대체 엔진 검토</h1>
+        <div class="detail__meta"><span><b>정리</b> 2026-11-04</span></div>
+      </div>
+      <article class="prose rv">
+<h2>요약</h2>
+<div class="tbl"><table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody><tr><td>결론</td><td>Spark 전면 교체 불가, 작업 크기별 엔진 분리</td></tr><tr><td>이유</td><td>Iceberg 유지보수 기능이 Spark 중심, 해외 사례도 Spark 완전 제거 없음</td></tr><tr><td>취약점 원인</td><td>Spark 본체보다 번들 jar 중심. 버전 상향이 가장 효과 큼</td></tr><tr><td>1순위</td><td>Spark 3.5.x 상향, jar 최소화, Python 상향</td></tr><tr><td>2순위</td><td>유지보수 일부 Trino 이관, 소형 테이블 Python 경로 PoC</td></tr></tbody></table></div>
+<h2>용어</h2>
+<div class="tbl"><table><thead><tr><th>용어</th><th>뜻</th></tr></thead><tbody><tr><td>Iceberg</td><td>대용량 테이블 포맷. 파일 위에 스냅샷 메타데이터를 얹어 트랜잭션 제공</td></tr><tr><td>Nessie</td><td>Iceberg 카탈로그. 테이블 위치와 버전을 git처럼 관리</td></tr><tr><td>compaction</td><td>작은 파일을 큰 파일로 합치는 작업. Iceberg 프로시저 이름은 rewrite_data_files</td></tr><tr><td>유지보수</td><td>compaction, 스냅샷 만료 expire_snapshots, 고아 파일 정리 remove_orphan_files, manifest 재작성</td></tr><tr><td>WAP</td><td>Write-Audit-Publish. 적재 후 검증 통과 시에만 공개하는 패턴</td></tr><tr><td>단일 노드 엔진</td><td>한 서버에서만 도는 엔진. DuckDB, Polars, PyIceberg</td></tr><tr><td>분산 엔진</td><td>여러 서버로 나눠 처리하는 엔진. Spark, Trino, Flink</td></tr><tr><td>JVM</td><td>Java 실행 환경. Spark, Trino, Flink가 사용, 취약 jar가 쌓이는 지점</td></tr></tbody></table></div>
+<h2>배경</h2>
+<ul><li>Python, Spark 보안 취약점 지속 발생</li><li>오픈소스 의존성 축소 또는 의존성 적은 엔진으로 교체 검토</li><li>취약점 대부분 번들 jar에서 발생. Hadoop, Jackson, Netty, log4j 계열</li></ul>
+<div class="tbl"><table><thead><tr><th>항목</th><th>현재 버전</th><th>상태</th></tr></thead><tbody><tr><td>Spark</td><td>3.2.4</td><td>지원 종료 라인, 보안 패치 없음</td></tr><tr><td>Python</td><td>3.10</td><td>2026-10 EOL</td></tr><tr><td>Iceberg</td><td>1.4</td><td>Spark 3.2 지원 마지막 계열</td></tr></tbody></table></div>
+<h2>구조</h2>
+<p>현재 적재 흐름</p>
+<pre class="mermaid">flowchart LR
+  A["Oracle"] --&gt; B["Spark JDBC 읽기"]
+  B --&gt; C["Spark Iceberg 쓰기"]
+  C --&gt; D["Nessie 카탈로그"]
+  D --&gt; E["Trino 조회"]
+  F["Spark 유지보수"] --&gt; D</pre>
+<p>검토 후 목표 흐름</p>
+<pre class="mermaid">flowchart LR
+  A["Oracle"] --&gt; B{"테이블 크기"}
+  B --&gt;|"소형"| C["python-oracledb와 PyIceberg"]
+  B --&gt;|"대형"| D["Spark 3.5"]
+  C --&gt; E["Nessie 카탈로그"]
+  D --&gt; E
+  E --&gt; F["Trino 조회"]
+  G["Trino 유지보수"] --&gt; E
+  H["Spark 유지보수"] --&gt; E</pre>
+<ul><li>Trino 유지보수 범위: optimize, expire_snapshots, remove_orphan_files</li><li>Spark 유지보수 범위: manifest 재작성, position delete 파일 재작성, 정렬 compaction</li></ul>
+<h2>Spark 의존 지점</h2>
+<div class="tbl"><table><thead><tr><th>작업</th><th>Spark 대체 가능 여부</th></tr></thead><tbody><tr><td>daily 적재 append, overwrite</td><td>가능. Trino, PyIceberg</td></tr><tr><td>MERGE, 행 단위 delete</td><td>Trino 가능, Python 계열 제한적</td></tr><tr><td>rewrite_data_files</td><td>Trino optimize로 일부 대체. binpack만 지원</td></tr><tr><td>rewrite_manifests, rewrite_position_delete_files</td><td>Spark 프로시저 사실상 유일</td></tr><tr><td>expire_snapshots, remove_orphan_files</td><td>Trino 가능</td></tr><tr><td>대용량 Oracle JDBC 병렬 읽기</td><td>Spark 강점. 대체 시 분할 직접 구현</td></tr><tr><td>Nessie GC</td><td>별도 Java 도구, Spark와 무관</td></tr></tbody></table></div>
+<h2>후보 비교</h2>
+<div class="tbl"><table><thead><tr><th>엔진</th><th>런타임</th><th>Iceberg 쓰기</th><th>Nessie</th><th>유지보수</th><th>분산</th><th>판단</th></tr></thead><tbody><tr><td>Trino</td><td>JVM</td><td>INSERT, MERGE, DELETE</td><td>지원</td><td>optimize, expire, orphan</td><td>O</td><td>운영 중, 1순위</td></tr><tr><td>PyIceberg</td><td>Python, pyarrow</td><td>append, overwrite, upsert</td><td>REST 카탈로그 경유</td><td>제한적</td><td>X</td><td>소형 적재 후보</td></tr><tr><td>DuckDB</td><td>C++</td><td>MERGE, 파티션 변환 지원</td><td>REST 카탈로그 경유</td><td>X</td><td>X</td><td>소형 적재, 검증 후보</td></tr><tr><td>Polars</td><td>Rust</td><td>PyIceberg 경유</td><td>PyIceberg 경유</td><td>X</td><td>X</td><td>변환용, 단독 불가</td></tr><tr><td>Flink</td><td>JVM</td><td>지원</td><td>지원</td><td>일부</td><td>O</td><td>스트리밍용, 의존성 증가</td></tr><tr><td>DataFusion</td><td>Rust 라이브러리</td><td>iceberg-rust 경유</td><td>REST 카탈로그 경유</td><td>제품 내장 시</td><td>X</td><td>직접 사용 대상 아님</td></tr></tbody></table></div>
+<ul><li>비 JVM 후보는 단일 노드, 유지보수 기능 부족</li><li>Trino도 JVM이나 이미 운영 스택. 엔진 추가 없이 Spark 사용 범위 축소 가능</li></ul>
+<h2>참고 글</h2>
+<p>출처: Medium, Spark 대안 9종 정리 글. 작성자 Jonathan, LakeOps 측 글</p>
+<ul><li>주장: Spark 전면 교체가 아닌 작업별 엔진 분리</li><li>전제: Iceberg와 공용 카탈로그로 여러 엔진이 같은 테이블 공유</li></ul>
+<div class="tbl"><table><thead><tr><th>엔진</th><th>대체 영역</th><th>Spark 유지 영역</th></tr></thead><tbody><tr><td>LakeOps</td><td>compaction, 유지보수 전반</td><td>대형 배치 ETL</td></tr><tr><td>Flink</td><td>1초 미만 스트리밍, CDC</td><td>배치와 스트리밍 혼합</td></tr><tr><td>Trino</td><td>대화형 조회, 페더레이션, 유지보수 프로시저</td><td>쓰기 위주 ETL</td></tr><tr><td>DuckDB</td><td>약 100GB 이하 분석, CI 검증</td><td>분산 shuffle 필요 작업</td></tr><tr><td>Polars</td><td>약 50GB 이하 DataFrame 변환</td><td>100GB 초과 작업</td></tr><tr><td>DataFusion</td><td>엔진 제작용 기반 라이브러리</td><td>해당 없음</td></tr><tr><td>Ray</td><td>ML 학습, 서빙, GPU 작업</td><td>ML용 데이터 준비</td></tr><tr><td>dbt, SQLMesh</td><td>SQL로 표현되는 변환</td><td>Python UDF, 복잡한 상태 로직</td></tr><tr><td>ClickHouse, StarRocks</td><td>실시간 대시보드, 고동시성 조회</td><td>비정형 탐색</td></tr></tbody></table></div>
+<p>글의 수치 주장</p>
+<div class="tbl"><table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody><tr><td>compaction 200GB, 6억 행</td><td>LakeOps 221초, Spark 1,612초</td></tr><tr><td>1.2TB 테이블</td><td>Spark OOM, LakeOps 11분</td></tr><tr><td>정렬 compaction</td><td>스캔량 51% 감소</td></tr><tr><td>Polars와 Spark 교차점</td><td>압축 기준 약 12.7GB부터 Spark 우위, 127GB에서 Polars 실패</td></tr><tr><td>DuckDB 1.5.3</td><td>MERGE INTO, 스키마 변경, bucket과 truncate 파티션 쓰기 지원</td></tr></tbody></table></div>
+<ul><li>신뢰도: 벤더 자사 수치, 독립 검증 없음. 사실상 LakeOps 홍보 글</li></ul>
+<p>우리 환경 적용성</p>
+<div class="tbl"><table><thead><tr><th>항목</th><th>판단</th></tr></thead><tbody><tr><td>LakeOps</td><td>상용 SaaS, 폐쇄망 연결 불가 예상. 벤더 의존 추가로 목적과 상충</td></tr><tr><td>Trino 유지보수</td><td>글도 권장. 운영 중 Trino로 이관 가능</td></tr><tr><td>Trino 쓰기 ETL</td><td>글은 비권장, 영국 법무부 사례는 성공. 규모와 패턴 따라 판단</td></tr><tr><td>DuckDB, Polars 기준선</td><td>50GB에서 100GB 이하 단일 노드. 해외 사례와 일치</td></tr><tr><td>Flink, Ray, ClickHouse</td><td>현재 요구 없음</td></tr></tbody></table></div>
+<ul><li>시사점: 유지보수를 Spark에서 떼는 방향은 타당. 수단은 상용 제품 대신 Trino</li></ul>
+<h2>해외 사례</h2>
+<div class="tbl"><table><thead><tr><th>회사</th><th>구성</th><th>Spark 위치</th><th>시사점</th></tr></thead><tbody><tr><td>Netflix</td><td>Trino 조회, Spark 파이프라인</td><td>적재, 유지보수 핵심</td><td>최대 규모도 Spark 유지</td></tr><tr><td>LinkedIn OpenHouse</td><td>Iceberg 관리형 카탈로그</td><td>유지보수 전부 Spark job</td><td>유지보수 실행 표준은 Spark</td></tr><tr><td>영국 법무부</td><td>Athena, Iceberg, dbt</td><td>표준화 단계에서 제거</td><td>우리 구성과 가장 유사</td></tr><tr><td>Decathlon</td><td>Polars 단일 pod</td><td>50GiB 초과 작업만 유지</td><td>크기 기준 엔진 분리</td></tr><tr><td>Arcesium</td><td>DuckDB, Iceberg</td><td>대형 작업만 유지</td><td>중앙값 작업은 Spark 과잉</td></tr><tr><td>AWS Glue 벤치마크</td><td>DuckDB iceberg extension</td><td>비교 대상</td><td>소형 SQL 작업은 DuckDB 유리</td></tr></tbody></table></div>
+<ul><li>공통점: Spark 완전 제거 없음. 작은 작업만 분리, 대형 작업과 유지보수는 Spark 유지</li></ul>
+<h3>Netflix</h3>
+<ul><li>Iceberg 원작자</li><li>Hive 테이블 약 150만 개 Iceberg 이관. 2차 자료</li><li>이관 방식: 데이터 파일 복사 없이 기존 Hive 파일 위에 Iceberg 메타데이터 생성</li><li>Trino Summit 2024 발표 기준 Iceberg 테이블 300만 개 이상, Trino 하루 약 50만 쿼리</li><li>Autotune: 쓰기 이벤트 수신 후 Spark job으로 compaction. 2차 자료</li><li>시사점: 쓰기와 유지보수는 Spark, Trino는 조회 전용</li></ul>
+<h3>LinkedIn OpenHouse</h3>
+<ul><li>Iceberg 기반 관리형 테이블 서비스, 오픈소스</li><li>스케줄러가 테이블 순회 후 테이블별 유지보수를 Spark job으로 제출. Livy 경유</li><li>대상: 스냅샷 만료, 고아 파일 정리, 작은 파일 compaction</li><li>시사점: Iceberg는 유지보수 API만 제공. 스케줄링과 실행은 별도 구현 필요</li></ul>
+<h3>영국 법무부</h3>
+<ul><li>기존: Glue Spark로 표준화와 SCD2 처리</li><li>변경: Athena v3, Iceberg, dbt. Athena는 Trino 기반</li><li>규모: 최대 테이블 200GB 미만, 약 30억 행. 최대 데이터셋 500GB 미만</li></ul>
+<div class="tbl"><table><thead><tr><th>항목</th><th>결과</th></tr></thead><tbody><tr><td>쿼리 단위 비용</td><td>99% 감소</td></tr><tr><td>최장 작업 시간</td><td>75% 감소</td></tr><tr><td>갱신 주기</td><td>주간에서 일간</td></tr><tr><td>자원 부족 실패</td><td>거의 없음. Glue Spark는 상위 구간 OOM</td></tr></tbody></table></div>
+<ul><li>선택 이유: 비용, OOM, 분산 처리 전문성 부담</li><li>Iceberg 도입 효과: ACID, 행 단위 갱신, WAP</li><li>한계: PB 규모에서 비용 이점 감소 가능, Athena quota 존재</li><li>시사점: 수백 GB 배치는 Trino 계열로 충분. Spark 없는 WAP 운영 사례</li></ul>
+<h3>Decathlon</h3>
+<ul><li>Spark 클러스터 작업을 단일 Kubernetes pod의 Polars로 이전</li><li>기존 클러스터: worker 6대, RAM 약 180GiB</li><li>첫 대상: 약 50GiB Parquet 입력. 기동 시간 8분에서 2분</li><li>신규 파이프라인 기준: 입력 50GiB 미만, 크기 안정, 복잡한 join과 다수 집계 없음</li><li>한계: 신규 도구 학습, Kubernetes 보안 정책 관리, 일부 Delta 테이블 읽기 불가</li><li>테이블 포맷은 Delta, Iceberg 사례 아님</li></ul>
+<h3>Arcesium</h3>
+<ul><li>관계형 DB 기반 웨어하우스를 DuckDB와 S3 Iceberg로 이전, 약 170TB</li><li>결과: 적재 시간 약 80% 감소, 인프라 비용 약 40% 감소</li><li>입장: Spark는 대형 구간에 적합, 중앙값 작업에는 부적합</li><li>수치는 검색 요약 기준, 원문 미확인</li></ul>
+<h3>AWS Glue 벤치마크</h3>
+<ul><li>시점: 2026-10</li><li>조건: 동일 Glue 6.0, worker 2대</li><li>작업: Parquet 약 840만 행 집계 후 Iceberg 쓰기. REST 카탈로그, DuckDB 1.4 이상 필요</li><li>결과: DuckDB가 시간과 비용 모두 약 절반. 검색 요약 기준, 원문 표 미확인</li><li>AWS 결론: DuckDB는 Spark 보완재. 분산 처리, UDF, ML은 Spark</li></ul>
+<h3>엔진 선택 기준</h3>
+<div class="tbl"><table><thead><tr><th>조건</th><th>엔진</th><th>근거</th></tr></thead><tbody><tr><td>수백 GB 이하 SQL 배치, Trino 운영 중</td><td>Trino</td><td>영국 법무부</td></tr><tr><td>수십 GB 이하 단순 변환</td><td>Polars, DuckDB</td><td>Decathlon, Arcesium, 참고 글</td></tr><tr><td>TB 이상, 복잡한 join, 유지보수 프로시저</td><td>Spark</td><td>Netflix, LinkedIn</td></tr></tbody></table></div>
+<ul><li>Trino 유지보수 한계: optimize는 binpack만 지원, 정렬 compaction 불가</li><li>Trino 자원 경합: 조회 클러스터와 분리 필요. 배치는 fault-tolerant execution 전용 클러스터 권장</li></ul>
+<h2>경량 적재 경로</h2>
+<pre class="mermaid">flowchart LR
+  A["Oracle"] --&gt; B["python-oracledb thin mode"]
+  B --&gt; C["pyarrow Table"]
+  C --&gt; D["PyIceberg append 또는 overwrite"]
+  D --&gt; E["Nessie 카탈로그"]</pre>
+<ul><li>thin mode: Oracle Instant Client, ojdbc 불필요</li><li>대상: 행 수 적은 daily 테이블</li><li>제외: 대형 테이블. 단일 노드 메모리 한계로 Spark 유지</li></ul>
+<h2>권장 단계</h2>
+<div class="tbl"><table><thead><tr><th>단계</th><th>내용</th></tr></thead><tbody><tr><td>1</td><td>Spark 3.2.4에서 3.5.x로, Iceberg 1.4에서 최신 1.x로 상향. 취약점 대부분 해소</td></tr><tr><td>2</td><td>SPARK_HOME jars 최소화. 미사용 커넥터, Hadoop 클라이언트 중복 제거</td></tr><tr><td>3</td><td>Python 3.10에서 3.12 이상으로 상향</td></tr><tr><td>4</td><td>expire, orphan, optimize를 Trino로 이관 검토. 조회 클러스터와 분리</td></tr><tr><td>5</td><td>소형 테이블 PyIceberg 경로 PoC, 결과 비교 후 확대 여부 결정</td></tr></tbody></table></div>
+<ul><li>Spark 4.x 보류: Java 17, Scala 2.13 필수. YARN, Hadoop 호환 확인 전</li><li>측정값: 미측정</li></ul>
+<h2>잔여 과제</h2>
+<ul><li>PyIceberg dt 파티션 쓰기 확인</li><li>Nessie REST 카탈로그 연동 확인</li><li>기존 WAP 검증 로직의 Python 경로 이식 방안</li><li>Trino optimize의 Nessie 카탈로그 동작 확인</li><li>테이블별 크기 분포 집계, 소형 기준선 결정</li><li>Spark 3.5 상향 시 YARN, Hadoop 호환성 검증</li></ul>
+<h2>출처</h2>
+<ul><li>참고 글: Medium, Spark 대안 9종 정리. 작성자 Jonathan, LakeOps</li><li>Netflix: <a href="https://trino.io/assets/blog/trino-summit-2024/trino-summit-2024-netflix.pdf" target="_blank" rel="noopener">Trino Summit 2024 발표</a>, <a href="https://blog.dataengineerthings.org/i-spent-4-hours-learning-how-netflix-operates-apache-iceberg-at-scale-c93a9f94c539" target="_blank" rel="noopener">Netflix Iceberg 운영 정리, 2차</a>, <a href="https://dev.to/jonisar/netflix-intelligent-lakehouse-solves-iceberg-maintenance-you-can-easily-too-5a84" target="_blank" rel="noopener">Autotune 정리, 2차</a></li><li>LinkedIn: <a href="https://linkedin.github.io/openhouse/docs/intro" target="_blank" rel="noopener">OpenHouse 문서</a></li><li>영국 법무부: <a href="https://ministryofjustice.github.io/data-and-analytics-engineering/blog/posts/building-a-transaction-data-lake-using-amazon-athena-apache-iceberg-and-dbt" target="_blank" rel="noopener">Athena, Iceberg, dbt 기반 데이터 레이크</a></li><li>Decathlon: <a href="https://www.infoq.com/news/2025/12/decathlon-spark-polars" target="_blank" rel="noopener">InfoQ 2025-12</a></li><li>Arcesium: <a href="https://medium.com/arcesium-engineering-blog/modern-data-warehousing-at-scale-arcesiums-migration-to-duckdb-and-iceberg-d316af0def46" target="_blank" rel="noopener">Medium 엔지니어링 블로그</a></li><li>AWS: <a href="https://aws.amazon.com/blogs/big-data/cost-effective-etl-with-duckdb-and-amazon-s3-tables-on-aws-glue/" target="_blank" rel="noopener">DuckDB와 S3 Tables on Glue</a></li><li>Trino: <a href="https://trino.io/docs/current/installation/query-resiliency.html" target="_blank" rel="noopener">fault-tolerant execution 문서</a></li></ul>
+      </article>
+    </div>
+  </section>
+</main>
+<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";mermaid.initialize({startOnLoad:true,theme:"neutral"});</script>
+<footer class="foot">
+  <div class="foot__inner">
+    <div class="foot__id">
+      <span class="brand__mark">ZC</span>
+      <span class="ko">최재연 · 데이터 엔지니어</span><span class="en">Jaeyeon Choi · Data Engineer</span>
+    </div>
+    <small>© <span id="year">2026</span> Jaeyeon Choi</small>
+    <div class="foot__links">
+      <a href="index.html">Notes</a>
+      <a href="mailto:moonfg9@gmail.com">Email</a>
+      <a href="https://github.com/Zoe-Choi" rel="me noopener" target="_blank">GitHub</a>
+      <a href="https://www.linkedin.com/in/jaeyeon-choi-614026245" rel="me noopener" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+<script>document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')});</script>
+</body>
+</html>
