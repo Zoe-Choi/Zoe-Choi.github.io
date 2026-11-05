@@ -1,0 +1,3 @@
+#!/bin/sh
+# Final publish gate. Enable once per clone: git config core.hooksPath .githooks
+exec python "$(git rev-parse --show-toplevel)/scripts/check_publish.py"

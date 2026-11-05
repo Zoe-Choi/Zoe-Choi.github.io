@@ -10,14 +10,20 @@ Rules:
   - Category: `카테고리:` (one of CATEGORY_ORDER) wins; otherwise mapped from the `분류:` prefix.
   - `개념/*.md` and `문서/**/*.md` are scanned; `문서/` notes are listed as 가이드.
   - ```mermaid blocks render as diagrams via mermaid.js.
-  - The build aborts if any publishable note matches the secret patterns below
-    (credentials, hosts, and company identifiers such as table, queue or account names)
-    (IP addresses, internal hostnames, credentials). Fix the note, then rebuild.
+  - Blog-only edits in the source note (hidden in Obsidian, applied here):
+      <!-- blog:skip --> ... <!-- /blog:skip -->   dropped from the blog
+      <!-- blog:only NEWLINE ... NEWLINE -->  shown only on the blog
+    Other HTML comments and %%...%% comments are dropped.
+  - publish_guard.py scans the text that will be published. Generic patterns plus a
+    private local denylist (never committed) block the build; own-environment numbers
+    print warnings. New or changed notes are listed and need confirmation (or --yes).
 Outputs:
   notes/index.html, notes/<slug>.html, and the teaser block in index.html
   between <!-- notes:teaser:start --> and <!-- notes:teaser:end -->.
 """
 import argparse, datetime, glob, html, io, os, re, shutil, subprocess, sys, tempfile
+
+from publish_guard import load_denylist, scan
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO_URL = 'https://github.com/Zoe-Choi/obsidian_public.git'
@@ -37,23 +43,6 @@ CATEGORY_RULES = [
     ('work', '저장소 · 인프라'),
 ]
 CATEGORY_ORDER = ['Spark · YARN', 'Iceberg · Lakehouse', '저장소 · 인프라', '운영 · 모니터링', 'CI/CD · 배포', '데이터 거버넌스', 'Python · DB', '기타']
-
-SECRET_PATTERNS = [
-    (r'\b(?!0\.0\.0\.0\b|127\.0\.0\.1\b)(?:\d{1,3}\.){3}\d{1,3}\b', 'IP address'),
-    (r'\b[\w-]+\.(?:REDACTED|REDACTED)[\w.-]*\b', 'internal hostname'),
-    (r'\.co\.kr\b', 'company domain'),
-    (r'(?i)\b(password|passwd|secret_key|access_key|api_key|token)\s*[:=]\s*\S+', 'credential assignment'),
-    (r'AKIA[0-9A-Z]{16}', 'AWS access key id'),
-    (r'(?i)-----BEGIN [A-Z ]*PRIVATE KEY-----', 'private key'),
-    # Company identifiers: internal system, queue, account, DB and table names.
-    (r'(?i)\b(REDACTED|REDACTED|REDACTED|REDACTED|REDACTED|REDACTED|REDACTED|REDACTED|REDACTED|REDACTED|REDACTED|REDACTED)\b', 'company identifier'),
-    (r'(?i)\bR?REDACTED\d*\b', 'company server name'),
-    (r'\b(?:TB|TBL)_?[A-Z][A-Z0-9_]+\b|\btbl[a-z0-9_]+\b', 'company table name'),
-    (r'(?i)\b(REDACTED|REDACTED)\b', 'company or affiliate name'),
-    (r'(?i)\b[a-z_]+_REDACTED\b|\bREDACTED\b|\bREDACTED\b', 'company column or schema name'),
-    (r'면접', 'interview content'),
-]
-
 
 def read(path):
     return io.open(path, encoding='utf-8').read()
@@ -220,24 +209,26 @@ def excerpt(body):
     return ex[:108].rstrip() + '…' if len(ex) > 110 else ex
 
 
-def scan_secrets(path, text):
-    hits = []
-    for pat, label in SECRET_PATTERNS:
-        for m in re.finditer(pat, text):
-            line = text.count('\n', 0, m.start()) + 1
-            hits.append('%s:%d  %s  %r' % (os.path.basename(path), line, label, m.group(0)[:40]))
-    return hits
+def blog_view(body):
+    body = re.sub(r'<!--\s*blog:skip\s*-->.*?<!--\s*/blog:skip\s*-->\n?', '', body, flags=re.S)
+    body = re.sub(r'<!--\s*blog:only[ \t]*\n(.*?)\n?-->', r'\1', body, flags=re.S)
+    body = re.sub(r'<!--.*?-->\n?', '', body, flags=re.S)
+    body = re.sub(r'%%.*?%%\n?', '', body, flags=re.S)
+    return body
 
 
-def load_notes(src):
-    notes, problems = [], []
+def load_notes(src, denylist):
+    notes, blocks, warns = [], [], []
     for sub, kind in SOURCES:
         for path in sorted(glob.glob(os.path.join(src, sub, '**', '*.md'), recursive=True)):
             raw = read(path)
             meta, body = parse_frontmatter(raw)
             if meta.get('publish', '').lower() != 'true':
                 continue
-            problems += scan_secrets(path, raw)
+            body = blog_view(body)
+            b, w = scan(os.path.basename(path), body, denylist)
+            blocks += b
+            warns += w
             name = os.path.splitext(os.path.basename(path))[0]
             m = re.search(r'^#\s+(.+)$', body, re.M)
             title = m.group(1).strip() if m else name
@@ -247,7 +238,7 @@ def load_notes(src):
             notes.append(dict(title=title, date=date, cat=category(meta), kind=kind,
                               excerpt=excerpt(body), slug=slug, html=md_to_html(body)))
     notes.sort(key=lambda d: (d['date'], d['title']), reverse=True)
-    return notes, problems
+    return notes, blocks, warns
 
 
 # ---------------- templates ----------------
@@ -380,8 +371,10 @@ def teaser_block(notes):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--src', help='local checkout of obsidian_public (default: clone %s)' % REPO_URL)
+    ap.add_argument('--yes', action='store_true', help='confirm warnings and changes without prompting')
     args = ap.parse_args()
 
+    denylist = load_denylist()
     tmp = None
     src = args.src
     if not src:
@@ -389,14 +382,14 @@ def main():
         subprocess.run(['git', 'clone', '--depth', '1', '--quiet', REPO_URL, tmp], check=True)
         src = tmp
     try:
-        notes, problems = load_notes(src)
+        notes, blocks, warns = load_notes(src, denylist)
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
 
-    if problems:
+    if blocks:
         print('ABORT: possible sensitive content in publishable notes:')
-        for p in problems:
+        for p in blocks:
             print('  ' + p)
         sys.exit(1)
 
@@ -409,16 +402,47 @@ def main():
         print('ABORT: teaser markers missing in index.html')
         sys.exit(1)
     index = teaser_re.sub(lambda m: teaser_block(notes).replace('\n', nl), index)
-    io.open(index_path, 'w', encoding='utf-8', newline='').write(index)
 
     chrome = site_chrome(index.replace('\r\n', '\n'))
     out_dir = os.path.join(ROOT, 'notes')
+    pages = {'index.html': page(chrome, '노트', list_body(notes)).replace('\n', nl)}
+    for nt in notes:
+        pages[nt['slug'] + '.html'] = page(chrome, nt['title'], note_body(nt)).replace('\n', nl)
+
+    old = set(os.listdir(out_dir)) if os.path.isdir(out_dir) else set()
+    changed = []
+    for name, content in pages.items():
+        path = os.path.join(out_dir, name)
+        if name not in old:
+            changed.append('new      ' + name)
+        elif io.open(path, encoding='utf-8', newline='').read() != content:
+            changed.append('changed  ' + name)
+    changed += ['removed  ' + n for n in sorted(old - set(pages))]
+
+    if warns:
+        print('WARN: own-environment numbers, check they are generalized:')
+        for w in warns:
+            print('  ' + w)
+    if not changed:
+        print('no changes')
+        return
+    print('Pages to publish:')
+    for c in changed:
+        print('  ' + c)
+    if not args.yes:
+        try:
+            ok = input('Write these pages? [y/N] ').strip().lower() == 'y'
+        except EOFError:
+            ok = False
+        if not ok:
+            sys.exit('ABORT: review the list above, then rerun with --yes')
+
+    io.open(index_path, 'w', encoding='utf-8', newline='').write(index)
     if os.path.isdir(out_dir):
         shutil.rmtree(out_dir)
     os.makedirs(out_dir)
-    io.open(os.path.join(out_dir, 'index.html'), 'w', encoding='utf-8', newline='').write(page(chrome, '노트', list_body(notes)).replace('\n', nl))
-    for nt in notes:
-        io.open(os.path.join(out_dir, nt['slug'] + '.html'), 'w', encoding='utf-8', newline='').write(page(chrome, nt['title'], note_body(nt)).replace('\n', nl))
+    for name, content in pages.items():
+        io.open(os.path.join(out_dir, name), 'w', encoding='utf-8', newline='').write(content)
 
     for nt in notes:
         print('%s  %-20s %-4s %s' % (nt['date'], nt['cat'], nt['kind'], nt['slug']))

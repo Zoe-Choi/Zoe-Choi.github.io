@@ -101,23 +101,22 @@ num_executors  = 총 코어 / executor_cores</code></pre>
 <div class="tbl"><table><thead><tr><th>증상</th><th>병목</th><th>처방</th></tr></thead><tbody><tr><td>앱이 큐에서 대기, 같은 작업이 실행마다 편차 큼</td><td>메모리</td><td><code>yarn.nodemanager.resource.memory-mb</code> 상향</td></tr><tr><td>앱이 동시에 돌지만 각자 느림, 워커 CPU 80%+</td><td>CPU</td><td>executor 과요청 줄이기, dynamic allocation</td></tr><tr><td>컨테이너가 YARN에 killed</td><td>힙 밖 메모리</td><td><code>memoryOverhead</code> 상향</td></tr><tr><td>executor에서 Java heap space</td><td>파티션당 데이터 과다</td><td><code>shuffle.partitions</code> 상향</td></tr></tbody></table></div>
 <p>메모리 병목을 풀면 CPU가 다음 병목으로 드러나는 일이 흔하다. 병목이 사라지는 게 아니라 한 단계 뒤로 밀리는 것이다.</p>
 <h2>예시</h2>
-<p>2026-09 운영 하둡 클러스터 사례. 상세는 Hadoop 메모리 재설계.</p>
-<pre><code>워커 3대, 각 물리 메모리 REDACTED, logical core 32개 (총 96개)
+<p>온프레미스 하둡 클러스터 튜닝 사례. 수치는 비율로 일반화</p>
+<pre><code>워커 여러 대, 노드마다 물리 메모리 수백 GB
 
 튜닝 전
-  YARN이 인식한 메모리  : 노드당 48GB, 합계 144GB   &lt;- 증설분 미반영
-  앱 하나의 요청        : executor 30개 x 4코어 = 일손 120명
-                          executor 30개 x 4GB   = 공간 132GB
+  YARN이 인식한 메모리  : 물리 메모리의 약 20%   &lt;- 증설분 미반영
+  앱 하나의 요청        : 클러스터 코어와 메모리 대부분
   결과                  : 주문 하나가 공장 전체를 요구. 나머지는 대기
 
 조치 1 (메모리)
-  노드당 48GB -&gt; 160GB, 합계 480GB
-  결과: 대기 해소. 최대 앱이 REDACTED -&gt; REDACTED MB로 2.2배 확보
+  YARN 인식 메모리를 물리 메모리의 약 60%로 상향
+  결과: 대기 해소. 앱 하나가 받을 수 있는 최대 메모리 약 2.2배
 
 조치 2 (CPU)
-  num_executors 30 -&gt; 4 + dynamic allocation
-  결과: 작은 테이블은 4개로 끝, 큰 테이블은 자동 증설</code></pre>
-<p>조치 1 이후 워커 CPU가 84%, 81%로 올라간 것이 병목 이동의 신호였다. 앱들이 동시에 돌기 시작했다는 뜻이다.</p>
+  고정 executor 수를 크게 줄이고 dynamic allocation 적용
+  결과: 작은 테이블은 적은 executor로 끝, 큰 테이블은 자동 증설</code></pre>
+<p>조치 1 이후 워커 CPU가 80%대로 올라간 것이 병목 이동의 신호였다. 앱들이 동시에 돌기 시작했다는 뜻이다.</p>
       </article>
     </div>
   </section>

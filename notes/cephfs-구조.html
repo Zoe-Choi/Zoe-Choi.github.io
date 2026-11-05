@@ -59,7 +59,7 @@
       </div>
       <article class="prose rv">
 <h2>요약</h2>
-<ul><li>CephFS는 Ceph 클러스터 위에서 동작하는 분산 파일 시스템</li><li>Ceph 하나로 파일, 블록, 오브젝트 세 가지 저장 방식 모두 제공</li><li>파일 정보는 MDS 서버, 파일 내용은 OSD 서버가 담당</li><li>클라이언트가 OSD에 직접 읽고 쓰는 구조. 중앙 서버 병목 적음</li><li>쿠버네티스에서는 ceph csi로 ReadWriteMany 볼륨 마운트 가능</li><li>우리 규모 기준 최소 원시 용량 7TB, 노드 4대 이상, 3벌 복제 권장</li></ul>
+<ul><li>CephFS는 Ceph 클러스터 위에서 동작하는 분산 파일 시스템</li><li>Ceph 하나로 파일, 블록, 오브젝트 세 가지 저장 방식 모두 제공</li><li>파일 정보는 MDS 서버, 파일 내용은 OSD 서버가 담당</li><li>클라이언트가 OSD에 직접 읽고 쓰는 구조. 중앙 서버 병목 적음</li><li>쿠버네티스에서는 ceph csi로 ReadWriteMany 볼륨 마운트 가능</li><li>3벌 복제 기준 최소 원시 용량은 실제 데이터의 약 5배, 노드 4대 이상 권장</li></ul>
 <h2>배경</h2>
 <ul><li>쿠버네티스 Pod는 저장소를 볼륨으로 붙여서 사용</li><li>HDFS는 CSI Driver 미지원. Pod 볼륨으로 사용 불가</li><li>CephFS는 ceph csi 지원. 여러 Pod가 같은 폴더를 동시에 사용 가능</li><li>데이터 파이프라인 저장소 후보로 CephFS 우선 검토 중</li></ul>
 <pre class="mermaid">graph LR
@@ -267,7 +267,7 @@ spark.hadoop.fs.s3a.secret.key=SECRET_KEY</code></pre>
         E0["데이터 조각 4개"] --&gt; E1["패리티 조각 2개"]
     end</pre>
 <div class="tbl"><table><thead><tr><th>방식</th><th>실제 사용 용량</th><th>장애 허용</th><th>성능</th><th>적합한 곳</th></tr></thead><tbody><tr><td>3벌 복제</td><td>원본의 3배</td><td>디스크 2개</td><td>빠름</td><td>메타데이터 pool, 자주 쓰는 데이터</td></tr><tr><td>EC 4 더하기 2</td><td>원본의 1.5배</td><td>디스크 2개</td><td>쓰기 느림, CPU 사용</td><td>대용량 보관 데이터</td></tr></tbody></table></div>
-<ul><li>EC 4 더하기 2를 노드 단위로 흩으려면 노드 6대 이상 필요. 현재 5대 규모에서는 3벌 복제가 현실적</li><li>메타데이터 pool은 반드시 복제 방식</li><li>EC pool을 CephFS 데이터 pool로 쓰려면 allow_ec_overwrites 설정 필요</li><li>기본 데이터 pool은 복제로 두고 EC pool은 추가 데이터 pool로 붙이는 구성 권장</li></ul>
+<ul><li>EC 4 더하기 2를 노드 단위로 흩으려면 노드 6대 이상 필요. 5대 이하 규모에서는 3벌 복제가 현실적</li><li>메타데이터 pool은 반드시 복제 방식</li><li>EC pool을 CephFS 데이터 pool로 쓰려면 allow_ec_overwrites 설정 필요</li><li>기본 데이터 pool은 복제로 두고 EC pool은 추가 데이터 pool로 붙이는 구성 권장</li></ul>
 <h2>장애 복구</h2>
 <pre class="mermaid">sequenceDiagram
     participant O as 고장 난 OSD
@@ -302,20 +302,18 @@ spark.hadoop.fs.s3a.secret.key=SECRET_KEY</code></pre>
     C --&gt; D["6대 이상 EC 4 더하기 2"]</pre>
 <div class="tbl"><table><thead><tr><th>노드 수</th><th>가능한 것</th><th>한계</th></tr></thead><tbody><tr><td>1대</td><td>기능 학습</td><td>복제 불가, 운영 불가</td></tr><tr><td>3대</td><td>3벌 복제, MON 과반 유지</td><td>노드 1대 고장 시 2벌 상태로 버팀. 재복제할 곳 없음</td></tr><tr><td>4대 이상</td><td>노드 1대 고장 후 남은 노드로 자동 재복제</td><td>남은 노드에 빈 공간 필요</td></tr><tr><td>6대 이상</td><td>노드 단위로 흩어진 EC 4 더하기 2</td><td>노드 수가 데이터 조각 4와 패리티 2의 합 이상 필요</td></tr></tbody></table></div>
 <ul><li>공식 문서 권장: 큰 노드 몇 대보다 작은 노드 여러 대</li><li>큰 노드 하나가 고장 나면 복구 데이터가 남은 OSD를 가득 채워 쓰기 중단 가능</li></ul>
-<h2>우리 규모 기준 산정</h2>
-<h3>현재 규모</h3>
-<p>2026-09-14 측정값 기준</p>
-<div class="tbl"><table><thead><tr><th>항목</th><th>값</th></tr></thead><tbody><tr><td>운영 Hadoop 서버</td><td>5대</td></tr><tr><td>DataNode</td><td>3대, 워커 서버</td></tr><tr><td>DataNode당 HDFS 사용량</td><td>REDACTED, 사용률 REDACTED%</td></tr><tr><td>DataNode당 HDFS 용량</td><td>약 4.9TB, 사용량과 사용률로 역산</td></tr><tr><td>HDFS 전체 용량</td><td>약 REDACTED</td></tr><tr><td>HDFS 복제 수</td><td>3</td></tr><tr><td>실제 데이터 크기</td><td>약 1.4TB, 전체 사용량 REDACTED를 3으로 나눔</td></tr><tr><td>NameNode 객체 수</td><td>REDACTED 개, 파일과 폴더와 블록 합계</td></tr><tr><td>워커 서버 1대</td><td>메모리 REDACTED, 논리 코어 32</td></tr><tr><td>서버당 디스크 개수</td><td>미확인</td></tr><tr><td>서버 네트워크 속도</td><td>미확인</td></tr><tr><td>데이터 증가율</td><td>미측정</td></tr></tbody></table></div>
+<h2>규모 산정 예시</h2>
+<p>실제 운영 수치 대신 가정값으로 계산 방식만 정리</p>
 <h3>용량 산정 방식</h3>
 <pre class="mermaid">graph LR
     A["실제 데이터"] --&gt; B["3벌 복제로 3배"]
     B --&gt; C["노드 1대 장애 여유"]
     C --&gt; D["최소 원시 용량"]</pre>
 <ul><li>3벌 복제 기준 필요 원시 용량은 실제 데이터의 3배</li><li>평소 사용률은 60% 이하 유지</li><li>이유: 5대 중 1대가 고장 나면 남은 4대가 데이터를 나눠 받음. 이때 사용률이 85% 경고선을 넘지 않아야 함</li><li>계산식: 최소 원시 용량은 실제 데이터 곱하기 3 나누기 0.6. 즉 실제 데이터의 5배</li></ul>
-<div class="tbl"><table><thead><tr><th>시나리오</th><th>실제 데이터</th><th>복제 후</th><th>최소 원시 용량</th></tr></thead><tbody><tr><td>현재</td><td>1.4TB</td><td>4.2TB</td><td>7TB</td></tr><tr><td>2배 증가 가정</td><td>2.8TB</td><td>8.4TB</td><td>14TB</td></tr><tr><td>5배 증가 가정</td><td>7TB</td><td>21TB</td><td>35TB</td></tr></tbody></table></div>
-<ul><li>증가율 미측정. 2배와 5배는 가정값</li><li>현재 DataNode 3대 디스크 REDACTED를 그대로 쓰면 현재의 2배 정도까지 수용</li><li>단 3대 구성은 노드 1대 고장 시 자동 재복제 불가. 4대 이상 권장</li></ul>
+<div class="tbl"><table><thead><tr><th>시나리오</th><th>실제 데이터</th><th>복제 후</th><th>최소 원시 용량</th></tr></thead><tbody><tr><td>예시</td><td>1TB</td><td>3TB</td><td>5TB</td></tr><tr><td>2배 증가</td><td>2TB</td><td>6TB</td><td>10TB</td></tr><tr><td>5배 증가</td><td>5TB</td><td>15TB</td><td>25TB</td></tr></tbody></table></div>
+<ul><li>기존 HDFS 디스크를 그대로 쓸지는 현재 사용률과 증가율로 판단</li><li>3대 구성은 노드 1대 고장 시 자동 재복제 불가. 4대 이상 권장</li></ul>
 <h3>5대 배치안</h3>
-<p>현재 운영 서버 5대를 Ceph 노드로 전환한다고 가정한 배치</p>
+<p>노드 5대 구성 예시</p>
 <pre class="mermaid">graph TB
     subgraph N1["노드 1"]
         A1["MON"]
@@ -339,19 +337,17 @@ spark.hadoop.fs.s3a.secret.key=SECRET_KEY</code></pre>
     subgraph N5["노드 5"]
         E1["OSD"]
     end</pre>
-<ul><li>MON 3대는 서로 다른 노드에 배치</li><li>MDS 활성과 대기도 서로 다른 노드에 배치</li><li>모든 노드가 OSD를 가져야 노드 1대 고장 시 데이터 분산과 복구 가능</li><li>마스터 서버 2대의 데이터 디스크 구성 미확인</li></ul>
+<ul><li>MON 3대는 서로 다른 노드에 배치</li><li>MDS 활성과 대기도 서로 다른 노드에 배치</li><li>모든 노드가 OSD를 가져야 노드 1대 고장 시 데이터 분산과 복구 가능</li></ul>
 <h3>노드 1대 사양</h3>
 <p>OSD 4개, 즉 HDD 4장을 가정. 실제 디스크 개수 확인 후 다시 계산 필요</p>
 <div class="tbl"><table><thead><tr><th>항목</th><th>최소 동작</th><th>권장</th><th>산정 근거</th></tr></thead><tbody><tr><td>CPU</td><td>12 스레드</td><td>24 스레드</td><td>OSD 4개 각 1에서 3, MON 2, MDS 2에서 4, MGR 2, OS 2</td></tr><tr><td>메모리</td><td>48GB</td><td>128GB</td><td>OSD 4개 각 6GiB에 2배 여유, MON과 MGR 32GiB, MDS 16GiB, OS 8GB</td></tr><tr><td>OS 디스크</td><td>SSD 1장</td><td>SSD 2장 미러</td><td>OS와 로그</td></tr><tr><td>SSD</td><td>480GB 1장</td><td>NVMe 1TB 1장</td><td>MON DB 100GB, 메타데이터 pool, HDD용 DB와 WAL</td></tr><tr><td>HDD</td><td>4장</td><td>4장 이상</td><td>노드당 원시 용량에 맞춰 선택</td></tr><tr><td>네트워크</td><td>10Gb/s 1개</td><td>25Gb/s 2개 또는 10Gb/s 2개 분리</td><td>서비스망과 복구망 분리</td></tr></tbody></table></div>
-<ul><li>현재 워커 서버 사양은 메모리 REDACTED, 논리 코어 32. Ceph만 올리면 권장 사양 충족</li><li>Spark, Trino와 같은 서버에 함께 올리면 Ceph 몫 메모리와 CPU를 먼저 예약해야 함</li><li>MDS 16GiB는 파일 수 수백만 개 기준 추정값. 실제 파일 수 확인 후 조정</li><li>SSD 480GB는 추정값. HDD용 DB 크기 공식 기준인 HDD 용량의 1에서 4%와 MON 100GB를 합한 값</li></ul>
+<ul><li>Spark, Trino와 같은 서버에 함께 올리면 Ceph 몫 메모리와 CPU를 먼저 예약해야 함</li><li>MDS 16GiB는 파일 수 수백만 개 기준 추정값. 실제 파일 수 확인 후 조정</li><li>SSD 480GB는 추정값. HDD용 DB 크기 공식 기준인 HDD 용량의 1에서 4%와 MON 100GB를 합한 값</li></ul>
 <h3>네트워크와 복구 시간</h3>
 <p>노드 1대가 고장 나면 그 노드의 데이터를 다른 노드가 다시 복제</p>
 <div class="tbl"><table><thead><tr><th>재복제 데이터</th><th>1Gb/s</th><th>10Gb/s</th></tr></thead><tbody><tr><td>1TB</td><td>약 2시간 이상</td><td>약 15분 이상</td></tr></tbody></table></div>
 <ul><li>네트워크 속도만으로 계산한 이론값. 실제로는 디스크 속도와 서비스 부하 때문에 더 오래 걸림</li><li>복구 중 다른 노드가 또 고장 나면 데이터 손실 위험</li><li>운영 환경은 10Gb/s 이상 필수로 보는 것이 일반적</li></ul>
 <h2>운영 시 주의</h2>
 <ul><li>MON은 홀수 대수로 서로 다른 서버에 배치</li><li>메타데이터 pool은 SSD에 두기. HDD에 두면 파일 목록 조회부터 느려짐</li><li>MDS 메모리 캐시 크기 mds_cache_memory_limit 조정 필요. 작은 파일이 많을수록 메모리 사용 증가</li><li>사용률 85% 근처에서 경고, 95% 근처에서 쓰기 차단. 여유 용량 확보 필수</li><li>노드 하나가 빠져도 복구할 공간이 남도록 용량 계획</li><li>복구 트래픽과 서비스 트래픽 분리를 위해 클러스터 네트워크 분리 권장</li><li>버전 업그레이드는 MON, MGR, OSD, MDS 순서로 진행</li></ul>
-<h2>잔여 과제</h2>
-<ul><li>메타데이터 pool용 SSD 확보 여부 확인</li><li>Rook으로 쿠버네티스 안에 설치할지, 외부 Ceph 클러스터를 둘지 결정</li><li>Iceberg 저장 경로를 CephFS와 RGW 중 어디로 둘지 결정</li><li>기존 HDFS 데이터 이전 방식 결정, distcp 또는 Spark 복사</li><li>작은 파일 대량 처리 시 MDS 성능, 미측정</li><li>운영 서버별 디스크 개수와 크기 확인. lsblk로 확인</li><li>운영 서버 네트워크 속도 확인. ethtool로 확인</li><li>HDFS 실제 파일 수 확인. hdfs dfs -count 로 확인 후 MDS 메모리 재산정</li><li>월별 데이터 증가량 측정 후 용량 시나리오 확정</li><li>Ceph 전용 서버로 둘지, Spark와 같은 서버에 함께 둘지 결정</li></ul>
 <h2>참고</h2>
 <ul><li>Ceph 구조 https://docs.ceph.com/en/latest/architecture/</li><li>Ceph 데몬별 최소 사양 https://docs.ceph.com/en/latest/start/minimum-hardware/</li><li>Ceph CPU와 메모리 산정 https://docs.ceph.com/en/latest/start/hardware-cpu-memory/</li><li>CephFS 문서 https://docs.ceph.com/en/latest/cephfs/</li><li>Rook CephFS 스토리지 https://rook.io/docs/rook/latest/Storage-Configuration/Shared-Filesystem-CephFS/filesystem-storage/</li><li>ceph csi https://github.com/ceph/ceph-csi</li></ul>
       </article>
