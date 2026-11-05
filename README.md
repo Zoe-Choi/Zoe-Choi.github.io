@@ -30,4 +30,5 @@ python scripts/build_notes.py --src <dir>  # 로컬 checkout 사용
   - `<!-- blog:only` 줄바꿈 대체 내용 줄바꿈 `-->`: 블로그에만 표시
   - 표 안에는 넣지 않고 표 전체를 감쌀 것
 - push 전 최종 검사: `git config core.hooksPath .githooks` 1회 설정 후 `pre-push`가 `scripts/check_publish.py` 실행
+- 노트 페이지마다 description, canonical, OG meta 생성. 루트에 `sitemap.xml`, `robots.txt` 생성
 - `index.html`의 `notes:teaser` 마커 사이에 최근 노트 3개를 채운다

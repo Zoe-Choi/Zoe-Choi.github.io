@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://zoe-choi.github.io/</loc><lastmod>2026-11-05</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/spark-%EB%8C%80%EC%B2%B4-%EC%97%94%EC%A7%84-%EA%B2%80%ED%86%A0.html</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/juicefs-%EA%B5%AC%EC%A1%B0%EC%99%80-hdfs-%EC%9E%AC%ED%99%9C%EC%9A%A9.html</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/cephfs-%EA%B5%AC%EC%A1%B0.html</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/python-ci-%EC%A0%95%EC%A0%81-%EA%B2%80%EC%82%AC-%EB%8F%84%EA%B5%AC.html</loc><lastmod>2026-10-02</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/%EC%95%8C%ED%8C%8C%EC%99%80-%EB%A6%AC%EC%96%BC-%ED%99%98%EA%B2%BD.html</loc><lastmod>2026-09-21</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/spark-executor%EC%99%80-vcore.html</loc><lastmod>2026-09-14</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/namenode-%ED%9E%99%EA%B3%BC-datanode-%EB%A9%94%EB%AA%A8%EB%A6%AC.html</loc><lastmod>2026-09-10</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/airflow-warn_deployment_exposure.html</loc><lastmod>2026-09-03</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/jvm.html</loc><lastmod>2026-09-02</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/%EC%BB%A4%EB%B0%8B-sha-%EA%B2%80%EC%A6%9D.html</loc><lastmod>2026-07-30</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/github-%EB%8F%84%EB%A9%94%EC%9D%B8-%EA%B5%AC%EC%84%B1%EA%B3%BC-%ED%94%84%EB%A1%9D%EC%8B%9C-%EC%B0%A8%EB%8B%A8.html</loc><lastmod>2026-07-28</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/presidio-spacy-pii-%EB%B6%84%EB%A5%98.html</loc><lastmod>2026-07-16</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/pii.html</loc><lastmod>2026-07-15</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/s3-multipart-upload.html</loc><lastmod>2026-06-30</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/spark-trino-iceberg-parquet-compaction.html</loc><lastmod>2026-06-29</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/yarn-application-id.html</loc><lastmod>2026-06-26</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/iceberg-schema-alignment%EC%99%80-null-safe-cast.html</loc><lastmod>2026-06-26</lastmod></url>
+  <url><loc>https://zoe-choi.github.io/notes/fetchall-vs-fetchmany.html</loc><lastmod>2026-06-25</lastmod></url>
+</urlset>

@@ -21,12 +21,13 @@ Outputs:
   notes/index.html, notes/<slug>.html, and the teaser block in index.html
   between <!-- notes:teaser:start --> and <!-- notes:teaser:end -->.
 """
-import argparse, datetime, glob, html, io, os, re, shutil, subprocess, sys, tempfile
+import argparse, datetime, glob, html, io, os, re, shutil, subprocess, sys, tempfile, urllib.parse
 
 from publish_guard import load_denylist, scan
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO_URL = 'https://github.com/Zoe-Choi/obsidian_public.git'
+SITE_URL = 'https://zoe-choi.github.io'
 SOURCES = [('개념', '개념'), ('문서', '가이드')]
 MERMAID_JS = 'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs'
 
@@ -242,6 +243,9 @@ def load_notes(src, denylist):
 
 
 # ---------------- templates ----------------
+LIST_DESC = '데이터 엔지니어링 개념과 기술 검토 기록. Spark, Iceberg, 저장소, CI/CD 정리'
+
+
 def site_chrome(index):
     head = re.search(r'(<link rel="preconnect".*?<link rel="stylesheet" href="assets/style.css">)', index, re.S).group(1)
     icons = re.search(r'(<svg width="0" height="0".*?</defs></svg>)', index, re.S).group(1)
@@ -255,7 +259,11 @@ def site_chrome(index):
     return head, icons, nav, footer
 
 
-def page(chrome, title, body):
+def note_url(path):
+    return '%s/notes/%s' % (SITE_URL, urllib.parse.quote(path))
+
+
+def page(chrome, title, body, desc, path, og_type='article'):
     head, icons, nav, footer = chrome
     if 'class="mermaid"' in body:
         body += ('\n<script type="module">import mermaid from "%s";'
@@ -266,6 +274,14 @@ def page(chrome, title, body):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s · Zoe Choi</title>
+<meta name="description" content="%s">
+<link rel="canonical" href="%s">
+<meta property="og:site_name" content="Zoe Choi">
+<meta property="og:title" content="%s">
+<meta property="og:description" content="%s">
+<meta property="og:type" content="%s">
+<meta property="og:url" content="%s">
+<meta name="twitter:card" content="summary">
 %s
 </head>
 <body class="notes-body">
@@ -276,7 +292,8 @@ def page(chrome, title, body):
 <script>document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')});</script>
 </body>
 </html>
-''' % (esc(title), head, icons, nav, body, footer)
+''' % (esc(title), html.escape(desc), note_url(path), esc(title), html.escape(desc), og_type,
+       note_url(path), head, icons, nav, body, footer)
 
 
 def row(nt):
@@ -367,6 +384,18 @@ def teaser_block(notes):
   <!-- notes:teaser:end -->''' % (len(notes), len(notes), items)
 
 
+def write_seo_files(notes):
+    today = datetime.date.today().isoformat()
+    urls = [(SITE_URL + '/', today), (note_url(''), notes[0]['date'] if notes else today)]
+    urls += [(note_url(n['slug'] + '.html'), n['date']) for n in notes]
+    body = ''.join('  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n' % (html.escape(u), d) for u, d in urls)
+    io.open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n').write(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % body)
+    io.open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8', newline='\n').write(
+        'User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n' % SITE_URL)
+
+
 # ---------------- main ----------------
 def main():
     ap = argparse.ArgumentParser()
@@ -405,9 +434,10 @@ def main():
 
     chrome = site_chrome(index.replace('\r\n', '\n'))
     out_dir = os.path.join(ROOT, 'notes')
-    pages = {'index.html': page(chrome, '노트', list_body(notes)).replace('\n', nl)}
+    pages = {'index.html': page(chrome, '노트', list_body(notes), LIST_DESC, '', 'website').replace('\n', nl)}
     for nt in notes:
-        pages[nt['slug'] + '.html'] = page(chrome, nt['title'], note_body(nt)).replace('\n', nl)
+        pages[nt['slug'] + '.html'] = page(chrome, nt['title'], note_body(nt), nt['excerpt'] or nt['title'],
+                                           nt['slug'] + '.html').replace('\n', nl)
 
     old = set(os.listdir(out_dir)) if os.path.isdir(out_dir) else set()
     changed = []
@@ -443,6 +473,8 @@ def main():
     os.makedirs(out_dir)
     for name, content in pages.items():
         io.open(os.path.join(out_dir, name), 'w', encoding='utf-8', newline='').write(content)
+
+    write_seo_files(notes)
 
     for nt in notes:
         print('%s  %-20s %-4s %s' % (nt['date'], nt['cat'], nt['kind'], nt['slug']))
