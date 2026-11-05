@@ -10,6 +10,7 @@ Rules:
   - Category: `카테고리:` (one of CATEGORY_ORDER) wins; otherwise mapped from the `분류:` prefix.
   - `개념/*.md` and `문서/**/*.md` are scanned; `문서/` notes are listed as 가이드.
   - ```mermaid blocks render as diagrams via mermaid.js.
+  - [[wikilinks]] to other published notes become links; others stay plain text.
   - Blog-only edits in the source note (hidden in Obsidian, applied here):
       <!-- blog:skip --> ... <!-- /blog:skip -->   dropped from the blog
       <!-- blog:only NEWLINE ... NEWLINE -->  shown only on the blog
@@ -54,12 +55,23 @@ def esc(s):
 
 
 # ---------------- minimal markdown -> html ----------------
+# published note name -> slug, filled by load_notes before rendering
+LINKS = {}
+
+
+def wikilink(m):
+    target = m.group(1).split('#')[0].strip()
+    text = m.group(2) or m.group(1)
+    slug = LINKS.get(target)
+    return '<a href="%s.html">%s</a>' % (slug, text) if slug else text
+
+
 def inline(s):
     s = esc(s)
     s = re.sub(r'`([^`]+)`', r'<code>\1</code>', s)
     s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
     s = re.sub(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])', r'<em>\1</em>', s)
-    s = re.sub(r'!?\[\[([^\]|]+)(?:\|([^\]]+))?\]\]', lambda m: m.group(2) or m.group(1), s)
+    s = re.sub(r'!?\[\[([^\]|]+)(?:\|([^\]]+))?\]\]', wikilink, s)
     s = re.sub(r'\[([^\]]+)\]\((https?://[^)]+)\)', r'<a href="\2" target="_blank" rel="noopener">\1</a>', s)
     return s
 
@@ -237,7 +249,10 @@ def load_notes(src, denylist):
             date = dm.group(1) if dm else datetime.date.fromtimestamp(os.path.getmtime(path)).isoformat()
             slug = re.sub(r'[^\w가-힣]+', '-', name).strip('-').lower()
             notes.append(dict(title=title, date=date, cat=category(meta), kind=kind,
-                              excerpt=excerpt(body), slug=slug, html=md_to_html(body)))
+                              excerpt=excerpt(body), slug=slug, body=body))
+            LINKS[name] = slug
+    for nt in notes:
+        nt['html'] = md_to_html(nt.pop('body'))
     notes.sort(key=lambda d: (d['date'], d['title']), reverse=True)
     return notes, blocks, warns
 
