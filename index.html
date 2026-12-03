@@ -358,29 +358,10 @@
 
       <div class="projgrid">
 
-        <div class="projcard rv" role="button" tabindex="0" data-open="cicd">
-          <div class="projcard__top">
-            <span class="projcard__cat">CI/CD · <span class="ko">망 분리</span><span class="en">Air-gapped</span></span>
-            <span class="projcard__num">01</span>
-          </div>
-          <h3><span class="ko">망 분리 CI/CD 파이프라인</span><span class="en">Air-Gapped CI/CD Pipeline</span></h3>
-          <p><span class="ko">산출물 대신 코드만 승격하도록 바꿔, 사람이 파일을 골라 복사하던 과정을 없앴습니다.</span><span class="en">Code is promoted instead of artifacts, so nobody hand-picks files to copy across anymore.</span></p>
-          <div class="projcard__stack">GitHub Actions / Nexus / SeaweedFS</div>
-          <div class="projcard__foot">
-            <span class="projcard__date">2026.07 <span class="ko">~ </span><span class="en">- </span><span class="ko">현재</span><span class="en">Present</span></span>
-            <div class="tracks tracks--mini">
-              <span class="stage" data-level="full"><span class="bar"></span></span>
-              <span class="stage" data-level="full"><span class="bar"></span></span>
-              <span class="stage" data-level="full"><span class="bar"></span></span>
-              <span class="stage" data-level="full"><span class="bar"></span></span>
-            </div>
-          </div>
-        </div>
-
         <div class="projcard rv" role="button" tabindex="0" data-open="catalog">
           <div class="projcard__top">
             <span class="projcard__cat">Metadata · Text-to-SQL</span>
-            <span class="projcard__num">02</span>
+            <span class="projcard__num">01</span>
           </div>
           <h3><span class="ko">OpenMetadata 카탈로그 및 text-to-SQL 검증</span><span class="en">OpenMetadata Catalog &amp; Text-to-SQL</span></h3>
           <p><span class="ko">실제 업무 요청을 가지고 text-to-SQL이 어디까지 되고 어디서부터 안 되는지 재 봤습니다.</span><span class="en">Took a real business request and measured where text-to-SQL works and where it stops.</span></p>
@@ -396,16 +377,35 @@
           </div>
         </div>
 
-        <div class="projcard rv" role="button" tabindex="0" data-open="iceberg">
+        <div class="projcard rv" role="button" tabindex="0" data-open="logstream">
           <div class="projcard__top">
-            <span class="projcard__cat">Lakehouse</span>
+            <span class="projcard__cat">Streaming · PoC</span>
+            <span class="projcard__num">02</span>
+          </div>
+          <h3><span class="ko">실시간 로그 스트리밍 파이프라인 PoC</span><span class="en">Real-Time Log Streaming PoC</span></h3>
+          <p><span class="ko">운영 서버에 접속하지 않고 로그를 볼 수 있게 하는 PoC에서 스트리밍 파싱과 적재 구간을 맡았습니다. 2026.12에 전사 웹로그 수집으로 재개해 아키텍처를 설계했습니다.</span><span class="en">In a PoC for reading logs without touching production servers, I owned the streaming parse-and-load stage. Resumed in 2026.12 as company-wide web log collection, for which I designed the architecture.</span></p>
+          <div class="projcard__stack">Spark Streaming / Kafka / Elasticsearch</div>
+          <div class="projcard__foot">
+            <span class="projcard__date">2026.02 ~ 2026.03 · <span class="ko">2026.12 재개</span><span class="en">resumed 2026.12</span></span>
+            <div class="tracks tracks--mini">
+              <span class="stage" data-level="none"><span class="bar"></span></span>
+              <span class="stage" data-level="full"><span class="bar"></span></span>
+              <span class="stage" data-level="full"><span class="bar"></span></span>
+              <span class="stage" data-level="none"><span class="bar"></span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="projcard rv" role="button" tabindex="0" data-open="cicd">
+          <div class="projcard__top">
+            <span class="projcard__cat">CI/CD · <span class="ko">망 분리</span><span class="en">Air-gapped</span></span>
             <span class="projcard__num">03</span>
           </div>
-          <h3><span class="ko">Iceberg-Trino 데이터 마트</span><span class="en">Iceberg-Trino Data Mart</span></h3>
-          <p><span class="ko">건수 비교였던 검증을 행 단위 해시 대조로 바꾸고, 검증을 통과한 데이터만 main에 병합되게 했습니다.</span><span class="en">Replaced row-count checks with row-level hash comparison, so only validated data reaches main.</span></p>
-          <div class="projcard__stack">Iceberg / Trino / Nessie</div>
+          <h3><span class="ko">망 분리 CI/CD 파이프라인</span><span class="en">Air-Gapped CI/CD Pipeline</span></h3>
+          <p><span class="ko">산출물 대신 코드만 승격하도록 바꿔, 사람이 파일을 골라 복사하던 과정을 없앴습니다.</span><span class="en">Code is promoted instead of artifacts, so nobody hand-picks files to copy across anymore.</span></p>
+          <div class="projcard__stack">GitHub Actions / Nexus / SeaweedFS</div>
           <div class="projcard__foot">
-            <span class="projcard__date">2026.03 <span class="ko">~ </span><span class="en">- </span><span class="ko">현재</span><span class="en">Present</span></span>
+            <span class="projcard__date">2026.07 <span class="ko">~ </span><span class="en">- </span>2026.10</span>
             <div class="tracks tracks--mini">
               <span class="stage" data-level="full"><span class="bar"></span></span>
               <span class="stage" data-level="full"><span class="bar"></span></span>
@@ -415,21 +415,21 @@
           </div>
         </div>
 
-        <div class="projcard rv" role="button" tabindex="0" data-open="logstream">
+        <div class="projcard rv" role="button" tabindex="0" data-open="iceberg">
           <div class="projcard__top">
-            <span class="projcard__cat">Streaming · PoC</span>
+            <span class="projcard__cat">Lakehouse</span>
             <span class="projcard__num">04</span>
           </div>
-          <h3><span class="ko">실시간 로그 스트리밍 파이프라인 PoC</span><span class="en">Real-Time Log Streaming PoC</span></h3>
-          <p><span class="ko">운영 서버에 접속하지 않고 로그를 볼 수 있게 하는 PoC에서 스트리밍 파싱과 적재 구간을 맡았습니다. 2026.12에 전사 웹로그 수집으로 재개해 아키텍처를 설계했습니다.</span><span class="en">In a PoC for reading logs without touching production servers, I owned the streaming parse-and-load stage. Resumed in 2026.12 as company-wide web log collection, for which I designed the architecture.</span></p>
-          <div class="projcard__stack">Spark Streaming / Kafka / Elasticsearch</div>
+          <h3><span class="ko">Iceberg-Trino 데이터 마트</span><span class="en">Iceberg-Trino Data Mart</span></h3>
+          <p><span class="ko">건수 비교였던 검증을 행 단위 해시 대조로 바꾸고, 검증을 통과한 데이터만 main에 병합되게 했습니다.</span><span class="en">Replaced row-count checks with row-level hash comparison, so only validated data reaches main.</span></p>
+          <div class="projcard__stack">Iceberg / Trino / Nessie</div>
           <div class="projcard__foot">
-            <span class="projcard__date">2026.02 ~ 2026.03</span>
+            <span class="projcard__date">2026.03 <span class="ko">~ </span><span class="en">- </span>2026.09</span>
             <div class="tracks tracks--mini">
-              <span class="stage" data-level="none"><span class="bar"></span></span>
               <span class="stage" data-level="full"><span class="bar"></span></span>
               <span class="stage" data-level="full"><span class="bar"></span></span>
-              <span class="stage" data-level="none"><span class="bar"></span></span>
+              <span class="stage" data-level="full"><span class="bar"></span></span>
+              <span class="stage" data-level="full"><span class="bar"></span></span>
             </div>
           </div>
         </div>
@@ -530,7 +530,7 @@
       <div>
 
         <div class="notecard rv">
-          <span class="when">2023.08 <span class="ko">~ </span><span class="en">- </span><span class="ko">현재</span><span class="en">Present</span></span>
+          <span class="when">2023.08 <span class="ko">~ </span><span class="en">- </span>2026.09</span>
           <h3><span class="ko">적재 검증: 행 단위 해시 대조와 WAP 브랜치 격리</span><span class="en">Load validation: row-level hash comparison and WAP branch isolation</span></h3>
           <ul class="qa">
             <li><b><span class="ko">문제</span><span class="en">Problem</span></b>
@@ -842,10 +842,10 @@
   <div class="wrap">
     <button class="backlink" type="button" data-back><svg viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg><span class="ko">프로젝트로 돌아가기</span><span class="en">Back to projects</span></button>
     <div class="detail__head rv">
-      <span class="eyebrow">Project 01 · CI/CD</span>
+      <span class="eyebrow">Project 03 · CI/CD</span>
       <h1><span class="ko">망 분리 CI/CD 파이프라인</span><span class="en">Air-gapped CI/CD pipeline</span></h1>
       <div class="detail__meta">
-        <span><b><span class="ko">기간</span><span class="en">Period</span></b> 2026.07 <span class="ko">~ </span><span class="en">- </span><span class="ko">현재</span><span class="en">Present</span></span>
+        <span><b><span class="ko">기간</span><span class="en">Period</span></b> 2026.07 <span class="ko">~ </span><span class="en">- </span>2026.10</span>
         <span><b><span class="ko">역할</span><span class="en">Role</span></b> <span class="ko">수작업 파일 배포를 워크플로로 전환</span><span class="en">Replacing a hand-copied release with a GitHub Actions workflow</span></span>
       </div>
       <div class="detail__kicker">
@@ -960,7 +960,7 @@
   <div class="wrap">
     <button class="backlink" type="button" data-back><svg viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg><span class="ko">프로젝트로 돌아가기</span><span class="en">Back to projects</span></button>
     <div class="detail__head rv">
-      <span class="eyebrow">Project 02 · Metadata</span>
+      <span class="eyebrow">Project 01 · Metadata</span>
       <h1><span class="ko">OpenMetadata 카탈로그와 text-to-SQL 검증</span><span class="en">OpenMetadata catalog and text-to-SQL validation</span></h1>
       <div class="detail__meta">
         <span><b><span class="ko">기간</span><span class="en">Period</span></b> 2026.06 <span class="ko">~ </span><span class="en">- </span><span class="ko">현재</span><span class="en">Present</span></span>
@@ -1095,10 +1095,10 @@
   <div class="wrap">
     <button class="backlink" type="button" data-back><svg viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg><span class="ko">프로젝트로 돌아가기</span><span class="en">Back to projects</span></button>
     <div class="detail__head rv">
-      <span class="eyebrow">Project 03 · Lakehouse</span>
+      <span class="eyebrow">Project 04 · Lakehouse</span>
       <h1><span class="ko">Iceberg-Trino 데이터 마트</span><span class="en">Iceberg-Trino Data Mart</span></h1>
       <div class="detail__meta">
-        <span><b><span class="ko">기간</span><span class="en">Period</span></b> 2026.03 <span class="ko">~ </span><span class="en">- </span><span class="ko">현재</span><span class="en">Present</span></span>
+        <span><b><span class="ko">기간</span><span class="en">Period</span></b> 2026.03 <span class="ko">~ </span><span class="en">- </span>2026.09</span>
         <span><b><span class="ko">역할</span><span class="en">Role</span></b> <span class="ko">적재 검증과 노출 차단</span><span class="en">Load validation and exposure gating</span></span>
       </div>
       <div class="detail__kicker">
@@ -1273,10 +1273,10 @@
   <div class="wrap">
     <button class="backlink" type="button" data-back><svg viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg><span class="ko">프로젝트로 돌아가기</span><span class="en">Back to projects</span></button>
     <div class="detail__head rv">
-      <span class="eyebrow">Project 04 · Streaming PoC</span>
+      <span class="eyebrow">Project 02 · Streaming PoC</span>
       <h1><span class="ko">실시간 로그 스트리밍 파이프라인 PoC</span><span class="en">Real-Time Log Streaming Pipeline PoC</span></h1>
       <div class="detail__meta">
-        <span><b><span class="ko">기간</span><span class="en">Period</span></b> 2026.02 ~ 2026.03</span>
+        <span><b><span class="ko">기간</span><span class="en">Period</span></b> 2026.02 ~ 2026.03 · <span class="ko">2026.12 재개</span><span class="en">resumed 2026.12</span></span>
         <span><b><span class="ko">역할</span><span class="en">Role</span></b> <span class="ko">스트리밍 정형화·적재 구간 담당</span><span class="en">Owned the streaming parse-and-load leg</span></span>
       </div>
       <div class="detail__kicker">
