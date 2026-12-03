@@ -383,7 +383,7 @@
             <span class="projcard__num">02</span>
           </div>
           <h3><span class="ko">실시간 로그 스트리밍 파이프라인 PoC</span><span class="en">Real-Time Log Streaming PoC</span></h3>
-          <p><span class="ko">운영 서버에 접속하지 않고 로그를 볼 수 있게 하는 PoC에서 스트리밍 파싱과 적재 구간을 맡았습니다. 2026.12에 전사 웹로그 수집으로 재개해 아키텍처를 설계했습니다.</span><span class="en">In a PoC for reading logs without touching production servers, I owned the streaming parse-and-load stage. Resumed in 2026.12 as company-wide web log collection, for which I designed the architecture.</span></p>
+          <p><span class="ko">운영 서버에 접속하지 않고 로그를 볼 수 있게 하는 PoC에서 스트리밍 파싱과 적재 구간을 맡았습니다. 2026.12에 전사 웹로그 수집으로 재개해 진행 중이며, 아키텍처 설계까지 마쳤습니다.</span><span class="en">In a PoC for reading logs without touching production servers, I owned the streaming parse-and-load stage. Resumed in 2026.12 as company-wide web log collection and still in progress; the architecture is designed.</span></p>
           <div class="projcard__stack">Spark Streaming / Kafka / Elasticsearch</div>
           <div class="projcard__foot">
             <span class="projcard__date">2026.02 ~ 2026.03 · <span class="ko">2026.12 재개</span><span class="en">resumed 2026.12</span></span>
@@ -1371,7 +1371,7 @@
     </div>
     <section class="subwork rv">
       <span class="eyebrow"><span class="ko">이 프로젝트 이후 · 2026.12 ~ 현재</span><span class="en">After this project · 2026.12 - Present</span></span>
-      <h2><span class="ko">전사 웹로그 수집 아키텍처 설계</span><span class="en">Company-wide web log architecture</span></h2>
+      <h2><span class="ko">로그 파이프라인 재개</span><span class="en">Log pipeline, resumed</span></h2>
     <figure class="figurewrap rv">
       <div class="diagram">
         <svg viewBox="0 0 1180 560" role="img" aria-labelledby="weblogTitle">
@@ -1507,20 +1507,11 @@
                 </li>
                 <li><b><span class="ko">현재 상태</span><span class="en">Status</span></b>
                   <ul class="pts">
-                    <li><span class="ko"><strong>설계 단계</strong> 아키텍처 문서와 다이어그램을 팀 · CTO에 공유. 인프라(Kafka, Flink, OpenSearch)는 구축 예정</span><span class="en"><strong>Design stage</strong> Architecture doc and diagram shared with the team and CTO; infrastructure (Kafka, Flink, OpenSearch) comes next</span></li>
+                    <li><span class="ko"><strong>진행 중</strong> 아키텍처 설계까지 마치고 문서와 다이어그램을 팀 · CTO에 공유. 인프라(Kafka, Flink, OpenSearch)는 구축 예정</span><span class="en"><strong>In progress</strong> Architecture designed and shared with the team and CTO as a doc and diagram; infrastructure (Kafka, Flink, OpenSearch) comes next</span></li>
                   </ul>
                 </li>
         </ul>
         <aside>
-                <div class="detail__aside rv">
-                  <h4><span class="ko">담당 범위</span><span class="en">My role</span></h4>
-                  <div class="tracks">
-                    <span class="stage" data-level="full"><span class="lbl"><span class="ko">설계</span><span class="en">Design</span></span><span class="bar"></span></span>
-                    <span class="stage" data-level="none"><span class="lbl"><span class="ko">구축</span><span class="en">Build</span></span><span class="bar"></span></span>
-                    <span class="stage" data-level="none"><span class="lbl"><span class="ko">튜닝</span><span class="en">Tune</span></span><span class="bar"></span></span>
-                    <span class="stage" data-level="none"><span class="lbl"><span class="ko">운영</span><span class="en">Operate</span></span><span class="bar"></span></span>
-                  </div>
-                </div>
                 <div class="detail__aside rv">
                   <h4>Stack</h4>
                   <div><span class="tag">OpenTelemetry</span><span class="tag">Kafka</span><span class="tag">Flink</span><span class="tag">OpenSearch</span><span class="tag">Prometheus</span><span class="tag">Grafana</span></div>
