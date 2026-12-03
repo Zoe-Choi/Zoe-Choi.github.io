@@ -162,8 +162,8 @@
             <span class="en">I replaced row-count checks with <span class="mark">row-level hash comparison</span>, and found that Iceberg maintenance tasks marked green were actually failing every day, so I made them fail visibly. Three defects hiding behind that were fixed along the way.</span>
           </p>
           <p>
-            <span class="ko">지금은 일 300만 건, 누적 5TB 규모를 DAG 20개로 운영하고 있습니다. 금융 데이터라서 장애가 났을 때 어디를 먼저 봐야 하는지 정리해 두는 데 시간을 많이 씁니다.</span>
-            <span class="en">Today that is about 3M rows a day and 5 TB accumulated, across 20 DAGs. Since it is financial data, I spend a lot of time writing down where to look first when something breaks.</span>
+            <span class="ko">지금은 일 300만 건, 누적 5TB 규모를 DAG 20개로 운영하고 있습니다. 금융 데이터라서 장애가 났을 때 어디를 먼저 봐야 하는지 정리해 두는 데 시간을 많이 씁니다. JDK · Redis 보안 패치, 인증서 교체, 클러스터 자원 설정 같은 일상 운영도 함께 맡고 있습니다.</span>
+            <span class="en">Today that is about 3M rows a day and 5 TB accumulated, across 20 DAGs. Since it is financial data, I spend a lot of time writing down where to look first when something breaks. I also handle routine operations such as JDK and Redis security patches, certificate renewals and cluster resource settings.</span>
           </p>
         </div>
       </div>
@@ -421,7 +421,7 @@
             <span class="projcard__num">04</span>
           </div>
           <h3><span class="ko">실시간 로그 스트리밍 파이프라인 PoC</span><span class="en">Real-Time Log Streaming PoC</span></h3>
-          <p><span class="ko">운영 서버에 접속하지 않고 로그를 볼 수 있게 하는 PoC에서 스트리밍 파싱과 적재 구간을 맡았습니다.</span><span class="en">In a PoC for reading logs without touching production servers, I owned the streaming parse-and-load stage.</span></p>
+          <p><span class="ko">운영 서버에 접속하지 않고 로그를 볼 수 있게 하는 PoC에서 스트리밍 파싱과 적재 구간을 맡았습니다. 2026.12에 전사 웹로그 수집으로 재개해 아키텍처를 설계했습니다.</span><span class="en">In a PoC for reading logs without touching production servers, I owned the streaming parse-and-load stage. Resumed in 2026.12 as company-wide web log collection, for which I designed the architecture.</span></p>
           <div class="projcard__stack">Spark Streaming / Kafka / Elasticsearch</div>
           <div class="projcard__foot">
             <span class="projcard__date">2026.02 ~ 2026.03</span>
@@ -608,33 +608,6 @@
           </ul>
         </div>
 
-        <div class="notecard rv">
-          <span class="when">2026.09</span>
-          <h3><span class="ko">YARN 메모리 설정 교정과 CPU 병목 해소</span><span class="en">YARN memory correction and CPU bottleneck</span></h3>
-          <ul class="qa">
-            <li><b><span class="ko">문제</span><span class="en">Problem</span></b>
-              <ul class="pts">
-                <li><span class="ko"><strong>속도 그대로</strong> 워커 노드에 물리 메모리 256GB를 증설했지만 배치 속도는 그대로</span><span class="en"><strong>No speed-up</strong> 256GB of physical RAM was added to the worker nodes, but batch speed did not move</span></li>
-                <li><span class="ko"><strong>YARN 미반영</strong> 증설분이 YARN에 전혀 반영되지 않고 있었음</span><span class="en"><strong>Invisible to YARN</strong> The new capacity was not visible to YARN at all</span></li>
-              </ul>
-            </li>
-            <li><b><span class="ko">접근</span><span class="en">Approach</span></b>
-              <ul class="pts">
-                <li><span class="ko"><strong>실측</strong> 5개 노드 전체의 실제 힙 설정, YARN 용량, 앱별 실사용량을 측정 스크립트로 확인</span><span class="en"><strong>Measured</strong> Actual heap settings, YARN capacity and per-app usage across all five nodes, by script instead of guesswork</span></li>
-                <li><span class="ko"><strong>낡은 설정 교정</strong> YARN이 물리 메모리의 19%(48GB)만 보던 설정을 찾아 무중단 rolling restart로 3.3배(160GB) 확장</span><span class="en"><strong>Stale setting fixed</strong> YARN saw only 19% (48GB) of physical RAM; raised 3.3x (160GB) with a zero-downtime rolling restart</span></li>
-                <li><span class="ko"><strong>CPU 병목 추적</strong> 재측정에서 병목이 CPU로 이동한 것을 vCore 사용률로 확인, 고정 30-executor 프로파일이 코어를 과요청</span><span class="en"><strong>Bottleneck moved to CPU</strong> vCore utilisation showed a fixed 30-executor profile overbooking cores</span></li>
-                <li><span class="ko"><strong>dynamic allocation</strong> 앱마다 실사용량이 최대 250배 차이 나는 것을 근거로 고정값 대신 Spark dynamic allocation으로 전환</span><span class="en"><strong>Dynamic allocation</strong> Per-app usage varied up to 250x, so fixed executor counts gave way to Spark dynamic allocation</span></li>
-              </ul>
-            </li>
-            <li><b><span class="ko">결과</span><span class="en">Result</span></b>
-              <ul class="pts">
-                <li><span class="ko"><strong>최대 3.2배 단축</strong> 배치 처리 시간 928초 → 294초, dynamic allocation으로 작업별 자원 배분</span><span class="en"><strong>Up to 3.2x faster</strong> Batch runtime 928s to 294s with per-job allocation</span></li>
-                <li><span class="ko"><strong>부수 효과</strong> Iceberg 유지보수 654초 → 212초, Hive on Tez 실패 2건 → 0건</span><span class="en"><strong>Side effects</strong> Iceberg maintenance 654s to 212s, Hive-on-Tez failures 2 to 0</span></li>
-                <li><span class="ko"><strong>무중단</strong> 전 과정 무중단, 롤백은 변수 하나만 되돌리면 됨</span><span class="en"><strong>Zero downtime</strong> Shipped without a stop, rollback is a single variable</span></li>
-              </ul>
-            </li>
-          </ul>
-        </div>
       </div>
     </div>
     <div class="wrap opsfig">
@@ -960,6 +933,7 @@
         <li><b><span class="ko">결과</span><span class="en">Result</span></b>
           <ul class="pts">
             <li><span class="ko"><strong>수작업 제거</strong> 사람이 파일을 골라 옮기던 과정이 사라져 누락이 발생하지 않음</span><span class="en"><strong>No more hand-picking</strong> Nobody picks and copies files any more, so nothing gets missed</span></li>
+            <li><span class="ko"><strong>태그 한 번으로 배포</strong> 태그 push 한 번으로 운영 GHES 승격과 운영 노드 6대 배포까지 진행, 수동 배포 스크립트 3개 대체</span><span class="en"><strong>One tag, full deploy</strong> A single tag push promotes to the production GHES and deploys to 6 production nodes, replacing 3 manual scripts</span></li>
           </ul>
         </li>
       </ul>
@@ -1089,6 +1063,8 @@
         <li><b><span class="ko">결과</span><span class="en">Result</span></b>
           <ul class="pts">
             <li><span class="ko"><strong>등재 규모</strong> 결제 DB 테이블 2,759개·컬럼 4만여 개를 OpenMetadata에 등재, 코드값 규칙 5개 → 2,249개 (정답 176건 중 175건 일치)</span><span class="en"><strong>Catalog scale</strong> 2,759 payment-DB tables (40K+ columns) registered, code-value rules 5 to 2,249 (175 of 176 verified)</span></li>
+            <li><span class="ko"><strong>커버리지</strong> 컬럼 코드값 커버리지 0.1% → 37.6%, Trino 사본 테이블 설명 커버리지 0% → 44.9%, 사람 손으로 고친 값 0건</span><span class="en"><strong>Coverage</strong> Column code-value coverage 0.1% to 37.6%, description coverage on Trino copies 0% to 44.9%, zero hand edits</span></li>
+            <li><span class="ko"><strong>개인정보 등급</strong> 부정확한 2값 자동 태그 18,866건을 걷어내고 사내 A~D 4등급 기준으로 개발 카탈로그 13,313개 테이블·47.8만 컬럼을 실패 없이 자동 판정, 개인정보 처리 테이블 10,335개 자동 산출</span><span class="en"><strong>Personal-data grading</strong> Replaced 18,866 noisy two-value tags with the company’s A–D grades; 13,313 tables and 478K columns in the dev catalog graded with no failures, 10,335 processing tables identified automatically</span></li>
             <li><span class="ko"><strong>실제 요청으로 대조</strong> 정산개발팀의 미수금 회수 대상 추출 요청으로 사람 쿼리와 비교, 경계가 뚜렷했음</span><span class="en"><strong>Measured on a real request</strong> A receivables-recovery request from the settlement dev team, compared against a human query; the boundary was sharp</span></li>
             <li><span class="ko"><strong>되는 영역</strong> 스키마·코드값·조인 관계로 풀리는 부분은 대상 가맹점 선정이 완전히 일치하고 이월금액 합계도 일치</span><span class="en"><strong>Works</strong> Where schema, code values and joins are enough: site selection matched exactly and carried-over totals agreed</span></li>
             <li><span class="ko"><strong>안 되는 영역</strong> 집계 구간 정의, 산출 항목 구성, 매출 판정 기준처럼 문서화되지 않은 업무 규칙은 전부 오답</span><span class="en"><strong>Does not work</strong> Undocumented business rules, the aggregation window, output composition and revenue rule, were wrong every time</span></li>
@@ -1156,6 +1132,7 @@
             <li><span class="ko"><strong>main 미노출</strong> 검증에 실패한 데이터는 main에 닿지 않고, 실패는 태스크 실패로 승격되어 알림 발송</span><span class="en"><strong>Never reaches main</strong> Failed data stays off main and is promoted to a task failure with an alert</span></li>
             <li><span class="ko"><strong>확인 경로</strong> 결과 확인을 서버 SSH에서 대시보드로 이동</span><span class="en"><strong>Checking moved</strong> From SSH-ing into a server to a dashboard</span></li>
             <li><span class="ko"><strong>중복 오탐 해소</strong> 원천에 ‘7’과 뒤 공백이 붙은 값이 별도 행으로 존재해 ETL trim 이후 충돌하던 것을 full-row hash로 교체해 해결</span><span class="en"><strong>False duplicates fixed</strong> A source value ‘7’ and its trailing-whitespace twin collided after ETL trim; full-row hash resolved it</span></li>
+            <li><span class="ko"><strong>전면 재적재</strong> Hive 이관분의 정합 불일치를 없애려 mobile 64개 테이블(history 16 · master 37 · csv 11)을 원천에서 WAP로 다시 적재, 개발 53개 테이블 원천 건수 대조 전부 일치 후 운영 전환</span><span class="en"><strong>Full reload</strong> To clear drift left by the Hive migration, 64 mobile tables (16 history, 37 master, 11 csv) were reloaded from source through WAP; all 53 dev tables matched source counts before the production switch</span></li>
           </ul>
         </li>
       </ul>
@@ -1392,6 +1369,165 @@
         </div>
       </aside>
     </div>
+    <section class="subwork rv">
+      <span class="eyebrow"><span class="ko">이 프로젝트 이후 · 2026.12 ~ 현재</span><span class="en">After this project · 2026.12 - Present</span></span>
+      <h2><span class="ko">전사 웹로그 수집 아키텍처 설계</span><span class="en">Company-wide web log architecture</span></h2>
+    <figure class="figurewrap rv">
+      <div class="diagram">
+        <svg viewBox="0 0 1180 560" role="img" aria-labelledby="weblogTitle">
+          <title id="weblogTitle">Company-wide web log pipeline architecture</title>
+          <text class="dg-head" x="0" y="20">DEPLOY &amp; CONFIG</text>
+          <g class="dg-node">
+            <rect x="0" y="36" width="255" height="104" rx="14"/>
+            <text class="dg-t-sm ko" x="20" y="76">Nexus</text>
+            <text class="dg-t-sm en" x="20" y="76">Nexus</text>
+            <text class="dg-s ko" x="20" y="102">otelcol · 팀별 설정</text>
+            <text class="dg-s en" x="20" y="102">otelcol · per-team config</text>
+          </g>
+          <g class="dg-node">
+            <rect x="309" y="36" width="255" height="104" rx="14"/>
+            <text class="dg-t-sm ko" x="329" y="76">GitHub Actions</text>
+            <text class="dg-t-sm en" x="329" y="76">GitHub Actions</text>
+            <text class="dg-s ko" x="329" y="102">머지 시 설정 업로드</text>
+            <text class="dg-s en" x="329" y="102">Uploads config on merge</text>
+          </g>
+          <g class="dg-node">
+            <rect x="618" y="36" width="255" height="104" rx="14"/>
+            <text class="dg-t-sm ko" x="638" y="76">사내 Git</text>
+            <text class="dg-t-sm en" x="638" y="76">Internal Git</text>
+            <text class="dg-s ko" x="638" y="102">install.sh · 설정 원본</text>
+            <text class="dg-s en" x="638" y="102">install.sh · config source</text>
+          </g>
+          <line class="dg-line" x1="610" y1="88" x2="583" y2="88" style="stroke-dasharray:5 4"/>
+          <path class="dg-arrow" d="M583 82 L572 88 L583 94 Z"/>
+          <line class="dg-line" x1="301" y1="88" x2="274" y2="88" style="stroke-dasharray:5 4"/>
+          <path class="dg-arrow" d="M274 82 L263 88 L274 94 Z"/>
+          <rect class="dg-group" x="927" y="36" width="255" height="104" rx="14"/>
+          <text class="dg-s-xs ko" x="947" y="62">검토 후 제외</text>
+          <text class="dg-s-xs en" x="947" y="62">Considered, then dropped</text>
+          <text class="dg-s ko" x="947" y="90" text-decoration="line-through">Kafka 팀별 계정 · ACL</text>
+          <text class="dg-s en" x="947" y="90" text-decoration="line-through">Per-team Kafka accounts</text>
+          <text class="dg-s ko" x="947" y="114" text-decoration="line-through">Vault · SSO · Vault Agent</text>
+          <text class="dg-s en" x="947" y="114" text-decoration="line-through">Vault · SSO · Vault Agent</text>
+          <line class="dg-line" x1="127" y1="148" x2="127" y2="196" style="stroke-dasharray:5 4"/>
+          <path class="dg-arrow" d="M121 196 L127 207 L133 196 Z"/>
+          <text class="dg-s-xs ko" x="140" y="180">설정 pull</text>
+          <text class="dg-s-xs en" x="140" y="180">config pull</text>
+          <text class="dg-head" x="0" y="232">PIPELINE</text>
+          <g class="dg-node">
+            <rect x="0" y="248" width="255" height="140" rx="14"/>
+            <text class="dg-t-sm ko" x="20" y="288">OTel Agent</text>
+            <text class="dg-t-sm en" x="20" y="288">OTel Agent</text>
+            <text class="dg-s ko" x="20" y="314">nginx · tomcat · apache</text>
+            <text class="dg-s en" x="20" y="314">nginx · tomcat · apache</text>
+            <text class="dg-s ko" x="20" y="336">설정 확인 후 재시작</text>
+            <text class="dg-s en" x="20" y="336">Polls config, restarts</text>
+          </g>
+          <g class="dg-node">
+            <rect x="309" y="248" width="255" height="140" rx="14"/>
+            <text class="dg-t-sm ko" x="329" y="288">Kafka</text>
+            <text class="dg-t-sm en" x="329" y="288">Kafka</text>
+            <text class="dg-s ko" x="329" y="314">weblog.raw.{team} × 10</text>
+            <text class="dg-s en" x="329" y="314">weblog.raw.{team} × 10</text>
+            <text class="dg-s ko" x="329" y="336">DLQ, 7일 보관</text>
+            <text class="dg-s en" x="329" y="336">DLQ, 7-day replay</text>
+          </g>
+          <g class="dg-node">
+            <rect x="618" y="248" width="255" height="140" rx="14"/>
+            <text class="dg-t-sm ko" x="638" y="288">Flink</text>
+            <text class="dg-t-sm en" x="638" y="288">Flink</text>
+            <text class="dg-s ko" x="638" y="314">토픽명으로 team 판별</text>
+            <text class="dg-s en" x="638" y="314">Team from topic name</text>
+            <text class="dg-s ko" x="638" y="336">파싱 · 정규화 · 마스킹</text>
+            <text class="dg-s en" x="638" y="336">Parse · normalize · mask</text>
+          </g>
+          <g class="dg-node">
+            <rect x="927" y="248" width="255" height="140" rx="14"/>
+            <text class="dg-t-sm ko" x="947" y="288">OpenSearch</text>
+            <text class="dg-t-sm en" x="947" y="288">OpenSearch</text>
+            <text class="dg-s ko" x="947" y="314">weblog 스트림 1개 · 1년</text>
+            <text class="dg-s en" x="947" y="314">One weblog stream · 1 yr</text>
+            <text class="dg-s ko" x="947" y="336">팀별 DLS · Dashboards</text>
+            <text class="dg-s en" x="947" y="336">Per-team DLS · Dashboards</text>
+          </g>
+          <line class="dg-line" x1="263" y1="318" x2="290" y2="318"/>
+          <path class="dg-arrow" d="M290 312 L301 318 L290 324 Z"/>
+          <line class="dg-line" x1="572" y1="318" x2="599" y2="318"/>
+          <path class="dg-arrow" d="M599 312 L610 318 L599 324 Z"/>
+          <line class="dg-line" x1="881" y1="318" x2="908" y2="318"/>
+          <path class="dg-arrow" d="M908 312 L919 318 L908 324 Z"/>
+          <text class="dg-head" x="0" y="432">MONITORING</text>
+          <g class="dg-node">
+            <rect x="0" y="448" width="564" height="104" rx="14"/>
+            <text class="dg-t-sm ko" x="20" y="488">지표</text>
+            <text class="dg-t-sm en" x="20" y="488">Metrics</text>
+            <text class="dg-s ko" x="20" y="514">heartbeat(설정 버전) · Kafka lag · backpressure · 디스크 · DLQ</text>
+            <text class="dg-s en" x="20" y="514">Heartbeat (config version) · Kafka lag · backpressure · disk · DLQ</text>
+          </g>
+          <g class="dg-node">
+            <rect x="618" y="448" width="255" height="104" rx="14"/>
+            <text class="dg-t-sm ko" x="638" y="488">Prometheus · Grafana</text>
+            <text class="dg-t-sm en" x="638" y="488">Prometheus · Grafana</text>
+            <text class="dg-s ko" x="638" y="514">사내 기존 재사용</text>
+            <text class="dg-s en" x="638" y="514">Existing company stack</text>
+          </g>
+          <g class="dg-node">
+            <rect x="927" y="448" width="255" height="104" rx="14"/>
+            <text class="dg-t-sm ko" x="947" y="488">알림</text>
+            <text class="dg-t-sm en" x="947" y="488">Alerts</text>
+            <text class="dg-s ko" x="947" y="514">메일 · SMS</text>
+            <text class="dg-s en" x="947" y="514">Mail · SMS</text>
+          </g>
+          <line class="dg-line" x1="572" y1="500" x2="599" y2="500"/>
+          <path class="dg-arrow" d="M599 494 L610 500 L599 506 Z"/>
+          <line class="dg-line" x1="881" y1="500" x2="908" y2="500"/>
+          <path class="dg-arrow" d="M908 494 L919 500 L908 506 Z"/>
+        </svg>
+      </div>
+      <figcaption>
+        <span class="ko">OTel → Kafka → Flink → OpenSearch. Nexus · Git · Actions · Prometheus · Grafana는 사내 기존 자원 재사용, 점선 상자는 검토 후 제외한 것.</span>
+        <span class="en">OTel → Kafka → Flink → OpenSearch. Nexus, Git, Actions, Prometheus and Grafana are existing company resources; the dashed box is what was considered and dropped.</span>
+      </figcaption>
+    </figure>
+      <div class="detail__body">
+        <ul class="qa qa--lg rv">
+                <li><b><span class="ko">배경</span><span class="en">Background</span></b>
+                  <ul class="pts">
+                    <li><span class="ko"><strong>재개</strong> PoC 이후 전사 웹로그 수집으로 재개. nginx · tomcat · apache 로그 하루 40~50GB, 약 10개 팀, 보존 1년(CISO 방침)</span><span class="en"><strong>Resumed</strong> Picked up again as company-wide collection: nginx, tomcat and apache logs, 40–50GB a day from about 10 teams, kept for a year (CISO policy)</span></li>
+                  </ul>
+                </li>
+                <li><b><span class="ko">설계 과정</span><span class="en">How the design changed</span></b>
+                  <ul class="pts">
+                    <li><span class="ko"><strong>v1</strong> 팀별 Kafka 계정과 토픽 ACL로 팀 위조를 막고, 비밀번호는 팀 리더에게 수동 전달</span><span class="en"><strong>v1</strong> Per-team Kafka accounts and topic ACLs to stop team spoofing; passwords handed to team leads by hand</span></li>
+                    <li><span class="ko"><strong>피드백</strong> 비밀번호 수동 전달과 서버별 설정 관리가 위험하다는 보안 피드백</span><span class="en"><strong>Feedback</strong> Security review flagged the manual password handoff and per-server config management</span></li>
+                    <li><span class="ko"><strong>v2</strong> Vault(SSO 로그인, 1회용 토큰, Vault Agent) 도입안을 만들고, 중앙 관리는 Graylog Sidecar, BindPlane, OpAMP 직접 개발, 설정 pull 4안 비교</span><span class="en"><strong>v2</strong> Drafted a Vault design (SSO login, one-time token, Vault Agent) and compared four central-management options: Graylog Sidecar, BindPlane, a custom OpAMP server, config pull</span></li>
+                    <li><span class="ko"><strong>결정</strong> 운영 인력과 서버가 부족해 Vault는 후순위. 팀 간 위조 위험이 낮아 Kafka 인증과 팀별 계정을 빼고 TLS만 유지, 비밀번호 전달 자체를 없앰. 중앙 관리는 신규 서버 없이 기존 Git · Nexus로 설정 pull</span><span class="en"><strong>Decision</strong> No ops staff or servers to run Vault, so it was deferred. Spoofing risk between teams was low, so Kafka auth and per-team accounts were dropped and TLS kept, removing the password handoff entirely. Central management reuses Git and Nexus with no new server</span></li>
+                    <li><span class="ko"><strong>다듬기</strong> 인덱스 3개 → 1개, 로그 적은 스트림이 보존 1년을 넘기지 않게 1일 rollover 추가, access 로그 포맷 21개 → 15개 필드</span><span class="en"><strong>Refined</strong> Three indexes to one, a 1-day rollover so quiet streams don’t outlive 1-year retention, access log format 21 to 15 fields</span></li>
+                  </ul>
+                </li>
+                <li><b><span class="ko">현재 상태</span><span class="en">Status</span></b>
+                  <ul class="pts">
+                    <li><span class="ko"><strong>설계 단계</strong> 아키텍처 문서와 다이어그램을 팀 · CTO에 공유. 인프라(Kafka, Flink, OpenSearch)는 구축 예정</span><span class="en"><strong>Design stage</strong> Architecture doc and diagram shared with the team and CTO; infrastructure (Kafka, Flink, OpenSearch) comes next</span></li>
+                  </ul>
+                </li>
+        </ul>
+        <aside>
+                <div class="detail__aside rv">
+                  <h4><span class="ko">담당 범위</span><span class="en">My role</span></h4>
+                  <div class="tracks">
+                    <span class="stage" data-level="full"><span class="lbl"><span class="ko">설계</span><span class="en">Design</span></span><span class="bar"></span></span>
+                    <span class="stage" data-level="none"><span class="lbl"><span class="ko">구축</span><span class="en">Build</span></span><span class="bar"></span></span>
+                    <span class="stage" data-level="none"><span class="lbl"><span class="ko">튜닝</span><span class="en">Tune</span></span><span class="bar"></span></span>
+                    <span class="stage" data-level="none"><span class="lbl"><span class="ko">운영</span><span class="en">Operate</span></span><span class="bar"></span></span>
+                  </div>
+                </div>
+                <div class="detail__aside rv">
+                  <h4>Stack</h4>
+                  <div><span class="tag">OpenTelemetry</span><span class="tag">Kafka</span><span class="tag">Flink</span><span class="tag">OpenSearch</span><span class="tag">Prometheus</span><span class="tag">Grafana</span></div>
+                </div>
+              </aside>
+      </div>
+    </section>
   </div>
 </article>
 
