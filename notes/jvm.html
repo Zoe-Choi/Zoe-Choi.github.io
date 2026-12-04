@@ -87,7 +87,7 @@
 <h2>예시</h2>
 <p>웹 스택과 데이터 플랫폼 차이:</p>
 <div class="tbl"><table><thead><tr><th>축</th><th>웹/앱 서비스</th><th>JVM 데이터 플랫폼</th></tr></thead><tbody><tr><td>실행 트리거</td><td>외부 사용자 HTTP 요청</td><td>스케줄러 배치, 분석가 SQL</td></tr><tr><td>상태 저장</td><td>RDB 트랜잭션</td><td>HDFS, object storage의 대용량 파일</td></tr><tr><td>스케일 기준</td><td>요청 수</td><td>데이터 용량</td></tr><tr><td>프로세스 수명</td><td>상주</td><td>잡 단위 생성과 소멸(Spark executor)</td></tr><tr><td>배포 단위</td><td>앱 코드, 이미지</td><td>클러스터 데몬 + 잡 코드(jar, PySpark)</td></tr></tbody></table></div>
-<p>관련 노트: Spark YARN jar 분배와 spark.yarn.jars, Spark YARN 큐와 executor 리소스</p>
+<p>관련 노트: <a href="spark-yarn-jar-분배와-spark-yarn-jars.html">Spark YARN jar 분배와 spark.yarn.jars</a>, Spark YARN 큐와 executor 리소스</p>
       </article>
     </div>
   </section>

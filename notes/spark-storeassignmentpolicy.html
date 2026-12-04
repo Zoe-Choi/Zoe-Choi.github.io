@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spark storeAssignmentPolicy · Zoe Choi</title>
+<meta name="description" content="테이블에 데이터를 write/INSERT할 때 소스 컬럼 타입을 대상 컬럼 타입으로 바꾸는(store assignment) 암묵적 캐스팅 규칙을 정하는 Spark 설정(spark.sql.stor…">
+<link rel="canonical" href="https://zoe-choi.github.io/notes/spark-storeassignmentpolicy.html">
+<meta property="og:site_name" content="Zoe Choi">
+<meta property="og:title" content="Spark storeAssignmentPolicy">
+<meta property="og:description" content="테이블에 데이터를 write/INSERT할 때 소스 컬럼 타입을 대상 컬럼 타입으로 바꾸는(store assignment) 암묵적 캐스팅 규칙을 정하는 Spark 설정(spark.sql.stor…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://zoe-choi.github.io/notes/spark-storeassignmentpolicy.html">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="notes-body">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="i-arrow-right" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></g>
+<g id="i-arrow-left" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></g>
+<g id="i-arrow-up-right" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></g>
+<g id="i-chevron-right" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></g>
+<g id="i-mail" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></g>
+<g id="i-github" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.7A5.2 5.2 0 0 0 19.9 5a4.9 4.9 0 0 0-.1-3.6s-1.1-.3-3.7 1.4a12.7 12.7 0 0 0-6.6 0C6.9 1.1 5.8 1.4 5.8 1.4A4.9 4.9 0 0 0 5.7 5 5.2 5.2 0 0 0 4.3 8.8c0 5.2 3.2 6.4 6.2 6.7a3.4 3.4 0 0 0-.9 2.6V22"/></g>
+<g id="i-linkedin" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="3"/><line x1="7.3" y1="10.4" x2="7.3" y2="17"/><circle cx="7.3" cy="7.1" r="1"/><path d="M11.4 17v-6.6M11.4 13.2c0-1.6 1-2.8 2.6-2.8s2.6 1.1 2.6 2.9V17"/></g>
+<g id="i-book" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></g>
+<g id="i-target" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></g>
+<g id="i-spark" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></g>
+<g id="i-code" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></g>
+<g id="i-db" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g>
+<g id="i-flow" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="7" height="5" rx="1.5"/><rect x="15" y="16" width="7" height="5" rx="1.5"/><path d="M5.5 8v7a3 3 0 0 0 3 3H15"/></g>
+<g id="i-layers" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></g>
+<g id="i-cap" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5"/></g>
+<g id="i-msg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-4-.9L3 21l1.9-4.9A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></g>
+</defs></svg>
+<nav class="nav">
+  <div class="nav__inner">
+    <a class="brand" href="../index.html">
+      <span class="brand__mark">ZC</span>
+      <span class="ko">최재연</span><span class="en">Zoe Choi</span>
+    </a>
+    <div class="nav__links">
+      <a href="../index.html#about"><span class="ko">소개</span><span class="en">About</span></a>
+      <a href="../index.html#skills"><span class="ko">기술</span><span class="en">Skills</span></a>
+      <a href="../index.html#architecture"><span class="ko">구조</span><span class="en">Architecture</span></a>
+      <a href="../index.html#projects"><span class="ko">프로젝트</span><span class="en">Projects</span></a>
+      <a href="../index.html#operations"><span class="ko">운영 기록</span><span class="en">Operations</span></a>
+      <a href="../index.html#career"><span class="ko">경력</span><span class="en">Career</span></a>
+      <a href="../index.html#contact"><span class="ko">연락</span><span class="en">Contact</span></a>
+      <a href="index.html" class="nav__ext"><span class="ko">노트</span><span class="en">Notes</span><svg viewBox="0 0 24 24"><use href="../index.html#i-arrow-up-right"/></svg></a>
+    </div>
+    
+  </div>
+</nav>
+
+<main class="notes-main">
+  <section class="band band--white">
+    <div class="wrap">
+      <a class="backlink" href="index.html"><svg viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg>노트 목록</a>
+      <div class="note-head rv">
+        <span class="eyebrow">Spark · YARN · 개념</span>
+        <h1>Spark storeAssignmentPolicy</h1>
+        <div class="detail__meta"><span><b>정리</b> 2026-07-08</span></div>
+      </div>
+      <article class="prose rv">
+<h2>한 줄 정의</h2>
+<p>테이블에 데이터를 write/INSERT할 때 소스 컬럼 타입을 대상 컬럼 타입으로 바꾸는(store assignment) 암묵적 캐스팅 규칙을 정하는 Spark 설정(<code>spark.sql.storeAssignmentPolicy</code>).</p>
+<h2>자세히</h2>
+<p>값을 컬럼에 대입하는 것을 SQL에서 store assignment라 하고, 소스와 대상 타입이 다를 때의 허용 범위를 이 옵션이 결정한다. 느슨함 -&gt; 엄격함 순서로 세 값.</p>
+<ul><li>LEGACY: Spark 2.x 방식, 가장 관대. 거의 모든 캐스팅을 조용히 허용(string-&gt;int, double-&gt;int 잘림, overflow 등) -&gt; null/손상 값이 말없이 들어갈 수 있음. DataSource V2(Iceberg) write에서는 금지.</li><li>ANSI: ANSI SQL 표준(Spark 3.x 기본). 안전/합리적 캐스팅만 허용(int-&gt;long 확대 등). 무의미한 변환은 분석 단계 에러, 값 범위 초과는 런타임 에러로 표면화(조용히 손상 X).</li><li>STRICT: 가장 보수적. 손실 가능성 있는 캐스팅은 분석 단계에서 거부(long-&gt;int, double-&gt;float 등).</li></ul>
+<h2>왜 중요/어디서 씀</h2>
+<ul><li>Iceberg 등 DataSource V2 write는 LEGACY를 금지 -&gt; ANSI 또는 STRICT 필수. ANSI가 표준이자 가장 덜 엄격해 권장.</li><li>LEGACY에서 ANSI로 바꾸면 그동안 조용히 넘어가던 타입 불일치가 에러로 드러날 수 있음 -&gt; 해당 컬럼을 extract/transform에서 명시적 cast로 스키마 정합 필요.</li></ul>
+<h2>예시</h2>
+<ul><li>LONG -&gt; INT: LEGACY 조용히 잘림 / ANSI 허용하되 overflow 시 런타임 에러 / STRICT 거부</li><li>INT -&gt; LONG: 셋 다 허용(무손실 확대)</li><li>STRING "abc" -&gt; INT: LEGACY null / ANSI, STRICT 에러</li></ul>
+<h2>흔한 오해: 특정 컬럼 문제가 아님</h2>
+<p>"어느 컬럼에서 실패했나"는 잘못된 전제. LEGACY 금지 에러는 컬럼 개수/타입과 무관하게 write 진입(analysis) 시점에 정책 값만 보고 거부한다. 두 층위를 구분:</p>
+<ul><li>정책 게이트 실패: LEGACY 자체가 V2 write에서 금지 -&gt; 컬럼 무관.</li><li>컬럼 캐스팅 실패: ANSI로 바꾼 뒤 DataFrame 컬럼 타입과 테이블 컬럼 타입이 안 맞으면 그때부터 컬럼 단위 에러. 이건 <a href="iceberg-schema-alignment와-null-safe-cast.html">Iceberg schema alignment와 null-safe cast</a>로 해결.</li></ul>
+<h2>적용 시 체크</h2>
+<ul><li>Iceberg(V2)에 쓰는 SparkSession 생성 경로가 여러 개면 전부 ANSI로 통일. 실제 daily 적재가 타는 세션 생성 함수가 ANSI여야 함.</li><li>V1 Hive write 전용 세션은 V2가 아니므로 LEGACY 유지 가능.</li><li>런타임 코드를 zip(py_files)으로 배포하면 소스만 고치지 말고 zip 재패키징 후 배포해야 반영됨.</li></ul>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="foot__inner">
+    <div class="foot__id">
+      <span class="brand__mark">ZC</span>
+      <span class="ko">최재연 · 데이터 엔지니어</span><span class="en">Jaeyeon Choi · Data Engineer</span>
+    </div>
+    <small>© <span id="year">2026</span> Jaeyeon Choi</small>
+    <div class="foot__links">
+      <a href="index.html">Notes</a>
+      <a href="mailto:moonfg9@gmail.com">Email</a>
+      <a href="https://github.com/Zoe-Choi" rel="me noopener" target="_blank">GitHub</a>
+      <a href="https://www.linkedin.com/in/jaeyeon-choi-614026245" rel="me noopener" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+<script>document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')});</script>
+</body>
+</html>

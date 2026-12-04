@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hudi vs Iceberg 트레이드오프 · Zoe Choi</title>
+<meta name="description" content="둘 다 object storage 위의 Parquet 파일에 ACID, snapshot, upsert를 얹는 table format. Hudi는 &quot;upsert 적재 파이프라인&quot;이 중심 설계, I…">
+<link rel="canonical" href="https://zoe-choi.github.io/notes/hudi-vs-iceberg-%ED%8A%B8%EB%A0%88%EC%9D%B4%EB%93%9C%EC%98%A4%ED%94%84.html">
+<meta property="og:site_name" content="Zoe Choi">
+<meta property="og:title" content="Hudi vs Iceberg 트레이드오프">
+<meta property="og:description" content="둘 다 object storage 위의 Parquet 파일에 ACID, snapshot, upsert를 얹는 table format. Hudi는 &quot;upsert 적재 파이프라인&quot;이 중심 설계, I…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://zoe-choi.github.io/notes/hudi-vs-iceberg-%ED%8A%B8%EB%A0%88%EC%9D%B4%EB%93%9C%EC%98%A4%ED%94%84.html">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="notes-body">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="i-arrow-right" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></g>
+<g id="i-arrow-left" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></g>
+<g id="i-arrow-up-right" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></g>
+<g id="i-chevron-right" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></g>
+<g id="i-mail" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></g>
+<g id="i-github" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.7A5.2 5.2 0 0 0 19.9 5a4.9 4.9 0 0 0-.1-3.6s-1.1-.3-3.7 1.4a12.7 12.7 0 0 0-6.6 0C6.9 1.1 5.8 1.4 5.8 1.4A4.9 4.9 0 0 0 5.7 5 5.2 5.2 0 0 0 4.3 8.8c0 5.2 3.2 6.4 6.2 6.7a3.4 3.4 0 0 0-.9 2.6V22"/></g>
+<g id="i-linkedin" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="3"/><line x1="7.3" y1="10.4" x2="7.3" y2="17"/><circle cx="7.3" cy="7.1" r="1"/><path d="M11.4 17v-6.6M11.4 13.2c0-1.6 1-2.8 2.6-2.8s2.6 1.1 2.6 2.9V17"/></g>
+<g id="i-book" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></g>
+<g id="i-target" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></g>
+<g id="i-spark" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></g>
+<g id="i-code" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></g>
+<g id="i-db" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g>
+<g id="i-flow" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="7" height="5" rx="1.5"/><rect x="15" y="16" width="7" height="5" rx="1.5"/><path d="M5.5 8v7a3 3 0 0 0 3 3H15"/></g>
+<g id="i-layers" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></g>
+<g id="i-cap" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5"/></g>
+<g id="i-msg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-4-.9L3 21l1.9-4.9A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></g>
+</defs></svg>
+<nav class="nav">
+  <div class="nav__inner">
+    <a class="brand" href="../index.html">
+      <span class="brand__mark">ZC</span>
+      <span class="ko">최재연</span><span class="en">Zoe Choi</span>
+    </a>
+    <div class="nav__links">
+      <a href="../index.html#about"><span class="ko">소개</span><span class="en">About</span></a>
+      <a href="../index.html#skills"><span class="ko">기술</span><span class="en">Skills</span></a>
+      <a href="../index.html#architecture"><span class="ko">구조</span><span class="en">Architecture</span></a>
+      <a href="../index.html#projects"><span class="ko">프로젝트</span><span class="en">Projects</span></a>
+      <a href="../index.html#operations"><span class="ko">운영 기록</span><span class="en">Operations</span></a>
+      <a href="../index.html#career"><span class="ko">경력</span><span class="en">Career</span></a>
+      <a href="../index.html#contact"><span class="ko">연락</span><span class="en">Contact</span></a>
+      <a href="index.html" class="nav__ext"><span class="ko">노트</span><span class="en">Notes</span><svg viewBox="0 0 24 24"><use href="../index.html#i-arrow-up-right"/></svg></a>
+    </div>
+    
+  </div>
+</nav>
+
+<main class="notes-main">
+  <section class="band band--white">
+    <div class="wrap">
+      <a class="backlink" href="index.html"><svg viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg>노트 목록</a>
+      <div class="note-head rv">
+        <span class="eyebrow">Iceberg · Lakehouse · 개념</span>
+        <h1>Hudi vs Iceberg 트레이드오프</h1>
+        <div class="detail__meta"><span><b>정리</b> 2026-10-20</span></div>
+      </div>
+      <article class="prose rv">
+<h2>한 줄 정의</h2>
+<blockquote>둘 다 object storage 위의 Parquet 파일에 ACID, snapshot, upsert를 얹는 table format. Hudi는 "upsert 적재 파이프라인"이 중심 설계, Iceberg는 "엔진 중립 테이블 스펙"이 중심 설계.</blockquote>
+<h2>자세히</h2>
+<h3>출발점</h3>
+<ul><li>Hudi: Uber, CDC upsert와 near-real-time 적재 문제에서 출발. 적재기 + 테이블 서비스까지 한 몸</li><li>Iceberg: Netflix, Hive 테이블의 메타데이터 한계(디렉토리 listing, 비원자 commit, partition 고정)를 고치는 스펙에서 출발</li></ul>
+<h3>구조 차이</h3>
+<div class="tbl"><table><thead><tr><th>항목</th><th>Hudi</th><th>Iceberg</th></tr></thead><tbody><tr><td>메타데이터</td><td>timeline(commit 이력) + metadata table</td><td>metadata.json -&gt; manifest list -&gt; manifest -&gt; data file 트리</td></tr><tr><td>키</td><td>record key, precombine key 필수</td><td>키 개념 없음, identifier field는 선택</td></tr><tr><td>index</td><td>bloom, bucket, record-level index 내장</td><td>없음. column stats로 file pruning</td></tr><tr><td>행 단위 수정</td><td>COW / MOR 테이블 타입 선택</td><td>v2 delete file(position, equality)로 MOR, COW 둘 다</td></tr><tr><td>partition</td><td>컬럼 기반, 생성 후 변경 어려움</td><td>hidden partitioning, partition evolution</td></tr><tr><td>schema 변경</td><td>이름 기반</td><td>column id 기반, rename/drop/reorder 안전</td></tr><tr><td>유지보수</td><td>compaction, clustering, cleaning 서비스 내장(inline/async)</td><td>rewrite_data_files, expire_snapshots 등 procedure를 엔진이 실행</td></tr><tr><td>catalog</td><td>Hive metastore sync 중심</td><td>Hive, REST, Nessie, Glue, JDBC pluggable</td></tr><tr><td>엔진 쓰기</td><td>Spark, Flink 중심</td><td>Spark, Flink, Trino, Hive 등</td></tr><tr><td>Trino</td><td>읽기 전용 connector</td><td>읽기, 쓰기, DDL, procedure</td></tr></tbody></table></div>
+<h3>트레이드오프</h3>
+<ul><li>Hudi 강점: 키 기반 upsert 속도(index로 대상 파일 바로 찾음), incremental query 내장, CDC 적재 자동화</li><li>Hudi 약점: 설정 많고 운영 복잡, Spark/Flink 결합 강함, 엔진 간 호환 좁음, 테이블 서비스가 돌지 않으면 MOR 읽기 느려짐</li><li>Iceberg 강점: 엔진 중립, 메타데이터 확장성(file listing 없음), partition/schema evolution, catalog 선택지, Nessie branch/tag</li><li>Iceberg 약점: upsert가 index 없이 full scan 성격이라 키 기반 잦은 갱신은 Hudi보다 느릴 수 있음, delete file 누적 시 compaction을 직접 스케줄해야 함</li><li>요약: 쓰기 패턴이 upsert 중심이면 Hudi, 읽기 엔진이 여럿이고 배치 적재 중심이면 Iceberg</li></ul>
+<h2>왜 중요/어디서 씀</h2>
+<ul><li>선택 설명 틀: 워크로드 특성 -&gt; 선택 -&gt; 포기한 것 -&gt; 보완 방법</li><li>Spark + Trino + Nessie + Airflow + Hive 조합 플랫폼에 Iceberg가 맞는 이유<ul><li>Trino가 같은 테이블에 쓰기까지 해야 함. Hudi는 Trino에서 읽기만 가능</li><li>Hive 테이블에서 migrate procedure로 이동 가능</li><li>Nessie로 branch 작업 후 merge, 배포 격리</li><li>적재가 Airflow 배치 중심이라 record-level upsert 성능보다 호환성과 운영 단순함이 더 중요</li></ul></li><li>포기한 것: 키 기반 실시간 upsert 효율. 보완: MERGE INTO + 주기적 rewrite_data_files, rewrite_position_delete_files</li></ul>
+<h2>예시</h2>
+<ul><li>예상 질문: "Hudi MOR와 Iceberg MOR 차이?" -&gt; Hudi는 Avro log 파일에 delta를 쌓고 compaction으로 base Parquet에 합침, Iceberg는 delete file을 따로 두고 읽을 때 merge, rewrite로 정리</li><li>예상 질문: "왜 Delta Lake는 안 썼나?" -&gt; Databricks 생태계 결합이 강하고, Trino/Nessie 조합에서는 Iceberg 지원이 더 넓음</li><li>예상 질문: "Iceberg에서 upsert가 느리면?" -&gt; 파티션 설계로 MERGE 범위 축소, bucket partition, 소스에서 중복 제거 후 append 전환 검토</li></ul>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="foot__inner">
+    <div class="foot__id">
+      <span class="brand__mark">ZC</span>
+      <span class="ko">최재연 · 데이터 엔지니어</span><span class="en">Jaeyeon Choi · Data Engineer</span>
+    </div>
+    <small>© <span id="year">2026</span> Jaeyeon Choi</small>
+    <div class="foot__links">
+      <a href="index.html">Notes</a>
+      <a href="mailto:moonfg9@gmail.com">Email</a>
+      <a href="https://github.com/Zoe-Choi" rel="me noopener" target="_blank">GitHub</a>
+      <a href="https://www.linkedin.com/in/jaeyeon-choi-614026245" rel="me noopener" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+<script>document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')});</script>
+</body>
+</html>

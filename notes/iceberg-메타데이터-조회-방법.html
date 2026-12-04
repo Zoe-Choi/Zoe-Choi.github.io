@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iceberg 메타데이터 조회 방법 · Zoe Choi</title>
+<meta name="description" content="Iceberg 테이블의 파일, 파티션, 스냅샷 정보를 데이터 스캔 없이 메타데이터 테이블(.files, .partitions, .snapshots 등)이나 API로 읽는 방법.">
+<link rel="canonical" href="https://zoe-choi.github.io/notes/iceberg-%EB%A9%94%ED%83%80%EB%8D%B0%EC%9D%B4%ED%84%B0-%EC%A1%B0%ED%9A%8C-%EB%B0%A9%EB%B2%95.html">
+<meta property="og:site_name" content="Zoe Choi">
+<meta property="og:title" content="Iceberg 메타데이터 조회 방법">
+<meta property="og:description" content="Iceberg 테이블의 파일, 파티션, 스냅샷 정보를 데이터 스캔 없이 메타데이터 테이블(.files, .partitions, .snapshots 등)이나 API로 읽는 방법.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://zoe-choi.github.io/notes/iceberg-%EB%A9%94%ED%83%80%EB%8D%B0%EC%9D%B4%ED%84%B0-%EC%A1%B0%ED%9A%8C-%EB%B0%A9%EB%B2%95.html">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="notes-body">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="i-arrow-right" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></g>
+<g id="i-arrow-left" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></g>
+<g id="i-arrow-up-right" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></g>
+<g id="i-chevron-right" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></g>
+<g id="i-mail" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></g>
+<g id="i-github" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.7A5.2 5.2 0 0 0 19.9 5a4.9 4.9 0 0 0-.1-3.6s-1.1-.3-3.7 1.4a12.7 12.7 0 0 0-6.6 0C6.9 1.1 5.8 1.4 5.8 1.4A4.9 4.9 0 0 0 5.7 5 5.2 5.2 0 0 0 4.3 8.8c0 5.2 3.2 6.4 6.2 6.7a3.4 3.4 0 0 0-.9 2.6V22"/></g>
+<g id="i-linkedin" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="3"/><line x1="7.3" y1="10.4" x2="7.3" y2="17"/><circle cx="7.3" cy="7.1" r="1"/><path d="M11.4 17v-6.6M11.4 13.2c0-1.6 1-2.8 2.6-2.8s2.6 1.1 2.6 2.9V17"/></g>
+<g id="i-book" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></g>
+<g id="i-target" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></g>
+<g id="i-spark" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></g>
+<g id="i-code" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></g>
+<g id="i-db" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g>
+<g id="i-flow" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="7" height="5" rx="1.5"/><rect x="15" y="16" width="7" height="5" rx="1.5"/><path d="M5.5 8v7a3 3 0 0 0 3 3H15"/></g>
+<g id="i-layers" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></g>
+<g id="i-cap" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5"/></g>
+<g id="i-msg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-4-.9L3 21l1.9-4.9A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></g>
+</defs></svg>
+<nav class="nav">
+  <div class="nav__inner">
+    <a class="brand" href="../index.html">
+      <span class="brand__mark">ZC</span>
+      <span class="ko">최재연</span><span class="en">Zoe Choi</span>
+    </a>
+    <div class="nav__links">
+      <a href="../index.html#about"><span class="ko">소개</span><span class="en">About</span></a>
+      <a href="../index.html#skills"><span class="ko">기술</span><span class="en">Skills</span></a>
+      <a href="../index.html#architecture"><span class="ko">구조</span><span class="en">Architecture</span></a>
+      <a href="../index.html#projects"><span class="ko">프로젝트</span><span class="en">Projects</span></a>
+      <a href="../index.html#operations"><span class="ko">운영 기록</span><span class="en">Operations</span></a>
+      <a href="../index.html#career"><span class="ko">경력</span><span class="en">Career</span></a>
+      <a href="../index.html#contact"><span class="ko">연락</span><span class="en">Contact</span></a>
+      <a href="index.html" class="nav__ext"><span class="ko">노트</span><span class="en">Notes</span><svg viewBox="0 0 24 24"><use href="../index.html#i-arrow-up-right"/></svg></a>
+    </div>
+    
+  </div>
+</nav>
+
+<main class="notes-main">
+  <section class="band band--white">
+    <div class="wrap">
+      <a class="backlink" href="index.html"><svg viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg>노트 목록</a>
+      <div class="note-head rv">
+        <span class="eyebrow">Iceberg · Lakehouse · 개념</span>
+        <h1>Iceberg 메타데이터 조회 방법</h1>
+        <div class="detail__meta"><span><b>정리</b> 2026-10-14</span></div>
+      </div>
+      <article class="prose rv">
+<h2>한 줄 정의</h2>
+<p>Iceberg 테이블의 파일, 파티션, 스냅샷 정보를 데이터 스캔 없이 메타데이터 테이블(<code>.files</code>, <code>.partitions</code>, <code>.snapshots</code> 등)이나 API로 읽는 방법.</p>
+<h2>자세히</h2>
+<p>메타데이터 계층: <code>metadata.json</code> -&gt; manifest list -&gt; manifest -&gt; data file. 조회 비용은 어느 계층까지 읽느냐로 결정된다.</p>
+<div class="tbl"><table><thead><tr><th>조회 대상</th><th>Spark</th><th>Trino</th><th>읽는 범위</th><th>비용</th></tr></thead><tbody><tr><td>스냅샷 요약 (<code>total-data-files</code>, <code>total-files-size</code>, <code>added-data-files</code>)</td><td><code>db.t.snapshots</code></td><td><code>"t$snapshots"</code></td><td>metadata.json</td><td>매우 낮음</td></tr><tr><td>manifest별 added/existing/deleted 파일 수</td><td><code>db.t.manifests</code></td><td><code>"t$manifests"</code></td><td>manifest list</td><td>낮음</td></tr><tr><td>파티션별 <code>file_count</code>, <code>record_count</code>, <code>total_size</code></td><td><code>db.t.partitions</code></td><td><code>"t$partitions"</code></td><td>모든 manifest</td><td>중간, 결과 작음</td></tr><tr><td>파일 1개당 경로, 크기, 레코드 수, 컬럼 통계</td><td><code>db.t.files</code></td><td><code>"t$files"</code></td><td>모든 manifest</td><td>높음, 파일 수만큼 행</td></tr><tr><td>커밋 이력, 롤백 추적</td><td><code>db.t.history</code>, <code>db.t.metadata_log_entries</code></td><td><code>"t$history"</code>, <code>"t$metadata_log_entries"</code></td><td>metadata.json</td><td>매우 낮음</td></tr><tr><td>브랜치/태그 (WAP)</td><td><code>db.t.refs</code></td><td><code>"t$refs"</code></td><td>metadata.json</td><td>매우 낮음</td></tr></tbody></table></div>
+<p>다른 방법:</p>
+<ul><li>PyIceberg <code>table.inspect.files()</code>, <code>inspect.partitions()</code>, <code>inspect.snapshots()</code>: Spark 세션 없이 스크립트에서 사용</li><li>Java <code>table.currentSnapshot().summary()</code>, <code>newScan().planFiles()</code>: 엔진 내부 코드</li><li>Nessie API/CLI: 커밋 로그와 테이블 목록. 파일 단위 정보는 없음</li><li><code>metadata.json</code>, manifest avro 직접 읽기: 장애 분석용</li></ul>
+<h2>왜 중요/어디서 씀</h2>
+<ul><li>컴팩션 주기: <code>$snapshots</code>의 <code>total-data-files</code>와 <code>total-files-size</code>를 일별로 적재해 평균 파일 크기 추이를 본다. 파일 수는 늘고 평균 크기는 줄면 주기를 당긴다.</li><li>스몰파일 개수: <code>$partitions</code>에서 <code>file_count</code>와 <code>total_size/file_count</code>를 보고 임계값 밑인 파티션만 <code>rewrite_data_files</code>에 <code>where</code>로 넘긴다. 파일 전수 조회가 필요할 때만 <code>$files</code>를 쓴다.</li><li>manifest 비대화: <code>$manifests</code> 행 수가 수백 개를 넘으면 <code>rewrite_manifests</code>.</li><li>스냅샷 누적: <code>$snapshots</code> 행 수로 <code>expire_snapshots</code> 주기 판단.</li><li>적재 검증: <code>$partitions.record_count</code>로 스캔 없이 건수 확인 (적재 후 검증 단계에서 활용).</li></ul>
+<h2>예시</h2>
+<p>Trino 파티션별 스몰파일 후보:</p>
+<pre><code class="lang-sql">SELECT partition, file_count, total_size,
+       total_size / file_count AS avg_bytes
+FROM iceberg.db."t$partitions"
+WHERE file_count &gt; 20
+  AND total_size / file_count &lt; 64 * 1024 * 1024
+ORDER BY file_count DESC</code></pre>
+<p>Spark 스냅샷 추이:</p>
+<pre><code class="lang-sql">SELECT committed_at,
+       summary['total-data-files'] AS files,
+       summary['total-files-size'] AS bytes
+FROM cat.db.t.snapshots
+ORDER BY committed_at DESC
+LIMIT 30</code></pre>
+<p>주의: <code>SELECT * FROM t.files</code>를 <code>collect()</code>하면 드라이버로 파일 수만큼 행이 올라온다. 수십만 파일 테이블은 <code>$partitions</code> 집계나 <code>count(*) ... WHERE file_size_in_bytes &lt; N</code>으로 엔진에서 집계한다.</p>
+<p>운영 패턴: Airflow DAG가 Trino로 전 테이블의 <code>$snapshots</code> 요약과 <code>$partitions</code> 집계를 메트릭 테이블에 일별 적재하고, 그 테이블을 기준으로 컴팩션 대상과 주기를 정한다. Trino는 세션 기동 비용이 없고 <code>information_schema</code>로 테이블 목록을 돌 수 있어 모니터링용으로 적합하다.</p>
+<h2>manifest란</h2>
+<ul><li>manifest: data file 목록을 담은 avro 파일. 파일 1개당 한 행으로 경로, 크기, 레코드 수, 파티션 값, 컬럼별 min/max/null 수를 기록</li><li>manifest list: 스냅샷 1개가 가리키는 manifest 목록. manifest별 added/existing/deleted 파일 수와 파티션 범위 요약을 가짐</li><li>커밋마다 새 data file만 담은 manifest를 추가하고 기존 manifest는 재사용. 그래서 일별 append가 쌓이면 manifest 수도 함께 늘어남</li><li>쿼리 플래닝은 manifest list의 파티션 요약으로 manifest를 거르고, manifest의 min/max로 data file을 거름. manifest가 많고 작으면 플래닝이 느려져 <code>rewrite_manifests</code> 대상</li></ul>
+<h2>실습 쿼리 (Trino)</h2>
+<p>대상: <code>iceberg.db."orders$..."</code>. <code>summary</code> 맵은 키가 없는 스냅샷이 있어 <code>element_at</code> 사용. <code>partition</code> 컬럼은 row 타입이라 <code>CAST(partition AS JSON)</code>.</p>
+<pre><code class="lang-sql">-- 1 스냅샷 추이
+SELECT snapshot_id, committed_at, operation,
+       element_at(summary, 'total-data-files') AS total_files,
+       element_at(summary, 'total-files-size') AS total_bytes,
+       element_at(summary, 'added-data-files') AS added_files
+FROM iceberg.db."orders$snapshots"
+ORDER BY committed_at DESC LIMIT 20;
+
+-- 2 manifest 목록
+SELECT path, length, added_snapshot_id,
+       added_data_files_count, existing_data_files_count, deleted_data_files_count
+FROM iceberg.db."orders$manifests";
+
+-- 3 파티션별 파일 수와 평균 크기
+SELECT CAST(partition AS JSON) AS partition, record_count, file_count, total_size,
+       total_size / file_count AS avg_bytes
+FROM iceberg.db."orders$partitions"
+ORDER BY file_count DESC LIMIT 20;
+
+-- 4 작은 파일 상위
+SELECT file_path, file_size_in_bytes, record_count, CAST(partition AS JSON) AS partition
+FROM iceberg.db."orders$files"
+ORDER BY file_size_in_bytes ASC LIMIT 20;
+
+-- 5 브랜치/태그
+SELECT name, type, snapshot_id FROM iceberg.db."orders$refs";</code></pre>
+<h2>실습 쿼리별 용도</h2>
+<div class="tbl"><table><thead><tr><th>번호</th><th>대상</th><th>확인하는 것</th><th>업무</th></tr></thead><tbody><tr><td>1</td><td><code>$snapshots</code></td><td>커밋별 파일 수, 총 크기, operation, 적재 실패/중복 커밋</td><td>적재 성공 확인, 컴팩션 주기 결정, 롤백 시점 선택, expire 정책</td></tr><tr><td>2</td><td><code>$manifests</code></td><td>manifest 수와 각 manifest가 담은 파일 수</td><td><code>rewrite_manifests</code> 필요 여부, 플래닝 지연 원인</td></tr><tr><td>3</td><td><code>$partitions</code></td><td>파티션별 file_count, avg_bytes, record_count</td><td>컴팩션 대상 파티션 선정, 건수 검증, 비어 있거나 비대한 dt 탐지</td></tr><tr><td>4</td><td><code>$files</code></td><td>파일 단위 경로, 크기, 레코드 수</td><td>스몰파일 원인 추적(어느 작업이 만들었나), orphan 대조, 특정 파일 장애 분석</td></tr><tr><td>5</td><td><code>$refs</code></td><td>브랜치/태그와 가리키는 스냅샷</td><td>WAP 브랜치 잔존 확인, 태그 기준 복구, gc 영향 범위</td></tr></tbody></table></div>
+<h2><code>$snapshots</code>와 <code>$manifests</code> 행 수가 다른 이유</h2>
+<ul><li><code>$manifests</code>는 현재 스냅샷의 manifest list만 보여줌. 과거 스냅샷은 각자 자기 manifest list를 가지며 <code>expire_snapshots</code> 전까지 디스크에 남아 있음</li><li>전 스냅샷의 manifest를 보려면 <code>$all_manifests</code>. 같은 manifest가 여러 스냅샷에 재사용되므로 행이 중복됨. 실제 개수는 <code>count(DISTINCT path)</code></li><li><code>operation = 'replace'</code>에 <code>manifests-replaced</code>, <code>manifests-created</code>만 있고 <code>added-data-files</code>가 없으면 <code>rewrite_manifests</code>. data file은 그대로이고 manifest만 합친 것. <code>rewrite_data_files</code>는 <code>added-data-files</code>와 <code>deleted-data-files</code>가 함께 찍힘</li><li>예: 일별 1파일 append N회(커밋마다 manifest 1개) 뒤 <code>rewrite_manifests</code> 1회, 이후 적재 1회면 스냅샷 N+2개, 누적 manifest N+2개. 현재 스냅샷은 그중 2개만 참조</li></ul>
+<h2>manifest 한 행(entry)의 구조</h2>
+<p>Trino <code>$entries</code>로 manifest 내용을 그대로 볼 수 있음. data file 1개 = entry 1행.</p>
+<ul><li><code>status</code>: 0 existing, 1 added, 2 deleted. 이 커밋에서 그 파일이 어떤 상태인지</li><li><code>snapshot_id</code>, <code>sequence_number</code>: 파일을 추가한 커밋과 순번</li><li><code>data_file</code>: <code>file_path</code>, <code>file_format</code>, <code>partition</code>, <code>record_count</code>, <code>file_size_in_bytes</code>, <code>column_sizes</code>, <code>value_counts</code>, <code>null_value_counts</code>, <code>nan_value_counts</code>, <code>lower_bounds</code>, <code>upper_bounds</code>, <code>split_offsets</code>, <code>sort_order_id</code></li><li>컬럼 통계 map의 키는 컬럼 이름이 아니라 컬럼 id. <code>information_schema.columns</code>의 <code>ordinal_position</code>으로 대응</li><li><code>lower_bounds</code>/<code>upper_bounds</code>는 실제 값이 들어가므로 민감 컬럼 값이 메타데이터에 노출됨. <code>write.metadata.metrics.column.&lt;col&gt;=none</code>으로 끌 수 있음</li></ul>
+<p><code>rewrite_manifests</code>는 manifest N개(entry 1개씩)를 manifest 1개(entry N개)로 바꿀 뿐 data file은 그대로. <code>total-data-files</code>는 parquet 수라 N 유지. <code>$manifests</code> 수만 줄어듦.</p>
+<pre><code class="lang-sql">SELECT status, snapshot_id, sequence_number, data_file.file_path,
+       CAST(data_file.partition AS JSON) AS partition,
+       data_file.record_count, data_file.file_size_in_bytes,
+       CAST(data_file.null_value_counts AS JSON) AS null_counts
+FROM iceberg.db."orders$entries"
+ORDER BY sequence_number DESC LIMIT 5;</code></pre>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="foot__inner">
+    <div class="foot__id">
+      <span class="brand__mark">ZC</span>
+      <span class="ko">최재연 · 데이터 엔지니어</span><span class="en">Jaeyeon Choi · Data Engineer</span>
+    </div>
+    <small>© <span id="year">2026</span> Jaeyeon Choi</small>
+    <div class="foot__links">
+      <a href="index.html">Notes</a>
+      <a href="mailto:moonfg9@gmail.com">Email</a>
+      <a href="https://github.com/Zoe-Choi" rel="me noopener" target="_blank">GitHub</a>
+      <a href="https://www.linkedin.com/in/jaeyeon-choi-614026245" rel="me noopener" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+<script>document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')});</script>
+</body>
+</html>

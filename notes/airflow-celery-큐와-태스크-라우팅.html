@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airflow Celery 큐와 태스크 라우팅 · Zoe Choi</title>
+<meta name="description" content="Airflow CeleryExecutor의 큐는 브로커(Redis) 안의 이름 붙은 대기열이고, 워커가 어느 큐를 구독하는지가 태스크의 실행 노드를 결정한다.">
+<link rel="canonical" href="https://zoe-choi.github.io/notes/airflow-celery-%ED%81%90%EC%99%80-%ED%83%9C%EC%8A%A4%ED%81%AC-%EB%9D%BC%EC%9A%B0%ED%8C%85.html">
+<meta property="og:site_name" content="Zoe Choi">
+<meta property="og:title" content="Airflow Celery 큐와 태스크 라우팅">
+<meta property="og:description" content="Airflow CeleryExecutor의 큐는 브로커(Redis) 안의 이름 붙은 대기열이고, 워커가 어느 큐를 구독하는지가 태스크의 실행 노드를 결정한다.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://zoe-choi.github.io/notes/airflow-celery-%ED%81%90%EC%99%80-%ED%83%9C%EC%8A%A4%ED%81%AC-%EB%9D%BC%EC%9A%B0%ED%8C%85.html">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="notes-body">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="i-arrow-right" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></g>
+<g id="i-arrow-left" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></g>
+<g id="i-arrow-up-right" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></g>
+<g id="i-chevron-right" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></g>
+<g id="i-mail" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></g>
+<g id="i-github" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.7A5.2 5.2 0 0 0 19.9 5a4.9 4.9 0 0 0-.1-3.6s-1.1-.3-3.7 1.4a12.7 12.7 0 0 0-6.6 0C6.9 1.1 5.8 1.4 5.8 1.4A4.9 4.9 0 0 0 5.7 5 5.2 5.2 0 0 0 4.3 8.8c0 5.2 3.2 6.4 6.2 6.7a3.4 3.4 0 0 0-.9 2.6V22"/></g>
+<g id="i-linkedin" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="3"/><line x1="7.3" y1="10.4" x2="7.3" y2="17"/><circle cx="7.3" cy="7.1" r="1"/><path d="M11.4 17v-6.6M11.4 13.2c0-1.6 1-2.8 2.6-2.8s2.6 1.1 2.6 2.9V17"/></g>
+<g id="i-book" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></g>
+<g id="i-target" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></g>
+<g id="i-spark" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></g>
+<g id="i-code" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></g>
+<g id="i-db" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g>
+<g id="i-flow" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="7" height="5" rx="1.5"/><rect x="15" y="16" width="7" height="5" rx="1.5"/><path d="M5.5 8v7a3 3 0 0 0 3 3H15"/></g>
+<g id="i-layers" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></g>
+<g id="i-cap" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5"/></g>
+<g id="i-msg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-4-.9L3 21l1.9-4.9A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></g>
+</defs></svg>
+<nav class="nav">
+  <div class="nav__inner">
+    <a class="brand" href="../index.html">
+      <span class="brand__mark">ZC</span>
+      <span class="ko">최재연</span><span class="en">Zoe Choi</span>
+    </a>
+    <div class="nav__links">
+      <a href="../index.html#about"><span class="ko">소개</span><span class="en">About</span></a>
+      <a href="../index.html#skills"><span class="ko">기술</span><span class="en">Skills</span></a>
+      <a href="../index.html#architecture"><span class="ko">구조</span><span class="en">Architecture</span></a>
+      <a href="../index.html#projects"><span class="ko">프로젝트</span><span class="en">Projects</span></a>
+      <a href="../index.html#operations"><span class="ko">운영 기록</span><span class="en">Operations</span></a>
+      <a href="../index.html#career"><span class="ko">경력</span><span class="en">Career</span></a>
+      <a href="../index.html#contact"><span class="ko">연락</span><span class="en">Contact</span></a>
+      <a href="index.html" class="nav__ext"><span class="ko">노트</span><span class="en">Notes</span><svg viewBox="0 0 24 24"><use href="../index.html#i-arrow-up-right"/></svg></a>
+    </div>
+    
+  </div>
+</nav>
+
+<main class="notes-main">
+  <section class="band band--white">
+    <div class="wrap">
+      <a class="backlink" href="index.html"><svg viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg>노트 목록</a>
+      <div class="note-head rv">
+        <span class="eyebrow">저장소 · 인프라 · 개념</span>
+        <h1>Airflow Celery 큐와 태스크 라우팅</h1>
+        <div class="detail__meta"><span><b>정리</b> 2026-09-08</span></div>
+      </div>
+      <article class="prose rv">
+<h2>한 줄 정의</h2>
+<p>Airflow CeleryExecutor의 큐는 브로커(Redis) 안의 이름 붙은 대기열이고, 워커가 어느 큐를 구독하는지가 태스크의 <strong>실행 노드</strong>를 결정한다.</p>
+<h2>자세히</h2>
+<p>처리 흐름.</p>
+<pre><code>1. scheduler 가 태스크 실행 가능 판단
+2. 태스크의 queue 속성 결정
+   operator(queue=...) &gt; DAG default_args &gt; airflow.cfg [operators] default_queue
+3. Redis 안의 그 이름의 리스트에 메시지 push
+4. 워커는 기동 시 -q 로 지정한 리스트만 BRPOP 구독
+5. 구독 중인 워커 중 먼저 집은 쪽이 실행</code></pre>
+<p>4번이 핵심. 워커는 구독하지 않은 큐를 아예 보지 못한다.</p>
+<p>큐 하나면 전 태스크가 한 줄로 서고 구독 워커 중 아무나 집는다. 부하 분산은 자동으로 되지만 배치 제어가 없다. 워커가 1대일 때는 항상 그 노드에서 돌기 때문에 노드 로컬 파일 의존이 있어도 사고가 나지 않는데, 이는 설계가 아니라 토폴로지 덕이다. 워커를 늘리는 순간 드러난다.</p>
+<p>큐를 나누면 특정 큐를 한 노드만 구독하게 해서 배치를 고정할 수 있고, 무거운 태스크를 별도 큐로 빼서 head-of-line blocking 을 막을 수 있다.</p>
+<p>주의할 실패 유형. <strong>구독자 없는 큐를 만들면 태스크가 <code>queued</code> 상태로 영구 대기한다.</strong> 에러도 알림도 없다. Airflow 큐 운영의 최다 사고다.</p>
+<h3>큐와 Pool 구분</h3>
+<div class="tbl"><table><thead><tr><th>개념</th><th>결정하는 것</th></tr></thead><tbody><tr><td>queue</td><td>어디서 실행되나 (어느 워커)</td></tr><tr><td>pool</td><td>몇 개까지 동시 실행되나 (클러스터 전체 제한)</td></tr></tbody></table></div>
+<p>두 개는 직교한다. DB 커넥션 총량 제한은 pool 이고 큐로는 안 된다.</p>
+<h3>worker_concurrency 는 워커 단위</h3>
+<p><code>-q default,node1_local</code> 로 띄운 워커는 슬롯을 두 큐가 <strong>공유</strong>한다. 한쪽에 태스크가 쏟아지면 다른 쪽이 밀린다. 큐별로 슬롯을 보장하려면 워커 프로세스를 큐마다 따로 띄우고 <code>worker_log_server_port</code> 를 다르게 줘야 한다(기본 8793 충돌).</p>
+<h3>큐 상태 확인</h3>
+<pre><code>redis-cli -p &lt;port&gt; -a &lt;pw&gt; --no-auth-warning keys '*'
+redis-cli -p &lt;port&gt; -a &lt;pw&gt; --no-auth-warning llen &lt;큐이름&gt;</code></pre>
+<p><code>llen</code> 이 계속 쌓이면 구독 워커가 죽었거나 없다는 뜻. Flower 를 띄우면 큐별 워커와 적재량을 UI 로 볼 수 있다.</p>
+<h2>왜 중요/어디서 씀</h2>
+<p>큐 개수는 성능 도구가 아니라 <strong>라우팅 도구</strong>다. 부하를 나누려면 같은 큐에 워커를 늘리고, 실행 위치를 통제하려면 큐를 나눈다.</p>
+<p>노드 로컬 파일이나 특정 마운트에 의존하는 태스크가 있으면 큐 고정이 필수다. 안 하면 워커 대수만큼 확률적으로 실패하는데 매번 다른 노드에 걸려서 재현이 안 된다.</p>
+<p>단 큐 고정은 증상 관리다. 근본은 입력 파일을 HDFS 나 오브젝트 스토리지 같은 공유 위치로 옮겨 태스크를 노드 비의존으로 만드는 것이다. 그러면 워커를 자유롭게 늘릴 수 있다.</p>
+<h2>예시</h2>
+<p>워커가 node1 한 대뿐이고 큐는 <code>default</code> 하나인 클러스터. node1 에만 있는 로컬 경로에 의존하는 태스크가 다수 있는 상황.</p>
+<pre><code>/data/inbound/daily      외부 수신 파일
+/data/scripts/validator  검증 스크립트와 cfg
+/data/spark_conf         hive-site.xml
+/data/airflow/reports    리포트 출력 위치</code></pre>
+<p>여기에 워커 3대를 같은 <code>default</code> 큐로 붙이면 태스크가 임의 배분되어 3/4 확률로 실패한다.</p>
+<p>큐 분리 구성.</p>
+<div class="tbl"><table><thead><tr><th>워커</th><th>구독 큐</th></tr></thead><tbody><tr><td>node1</td><td><code>default,node1_local</code></td></tr><tr><td>node2, node3, node4</td><td><code>default</code></td></tr></tbody></table></div>
+<p>호스트 고정이 필요한 DAG 에만 큐 지정.</p>
+<pre><code class="lang-python">default_args = {
+    "queue": "node1_local",
+}</code></pre>
+<p>적용 순서가 중요하다. DAG 에 <code>queue</code> 를 먼저 넣고 node1 을 재기동한 다음 나머지 워커를 붙인다. 반대로 하면 그 사이 스케줄된 태스크가 다른 노드로 가서 실패한다.</p>
+<p>관련: Spark YARN 큐와 executor 리소스, <a href="airflow-warn_deployment_exposure.html">Airflow warn_deployment_exposure</a></p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="foot__inner">
+    <div class="foot__id">
+      <span class="brand__mark">ZC</span>
+      <span class="ko">최재연 · 데이터 엔지니어</span><span class="en">Jaeyeon Choi · Data Engineer</span>
+    </div>
+    <small>© <span id="year">2026</span> Jaeyeon Choi</small>
+    <div class="foot__links">
+      <a href="index.html">Notes</a>
+      <a href="mailto:moonfg9@gmail.com">Email</a>
+      <a href="https://github.com/Zoe-Choi" rel="me noopener" target="_blank">GitHub</a>
+      <a href="https://www.linkedin.com/in/jaeyeon-choi-614026245" rel="me noopener" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+<script>document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')});</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spark 데이터 스큐 진단과 해결 · Zoe Choi</title>
+<meta name="description" content="shuffle 뒤 특정 키(또는 파티션)에 데이터가 몰려 task 한두 개가 전체 stage 시간을 잡아먹는 현상. 전체 데이터량이 아니라 분포가 문제.">
+<link rel="canonical" href="https://zoe-choi.github.io/notes/spark-%EB%8D%B0%EC%9D%B4%ED%84%B0-%EC%8A%A4%ED%81%90-%EC%A7%84%EB%8B%A8%EA%B3%BC-%ED%95%B4%EA%B2%B0.html">
+<meta property="og:site_name" content="Zoe Choi">
+<meta property="og:title" content="Spark 데이터 스큐 진단과 해결">
+<meta property="og:description" content="shuffle 뒤 특정 키(또는 파티션)에 데이터가 몰려 task 한두 개가 전체 stage 시간을 잡아먹는 현상. 전체 데이터량이 아니라 분포가 문제.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://zoe-choi.github.io/notes/spark-%EB%8D%B0%EC%9D%B4%ED%84%B0-%EC%8A%A4%ED%81%90-%EC%A7%84%EB%8B%A8%EA%B3%BC-%ED%95%B4%EA%B2%B0.html">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="notes-body">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="i-arrow-right" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></g>
+<g id="i-arrow-left" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></g>
+<g id="i-arrow-up-right" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></g>
+<g id="i-chevron-right" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></g>
+<g id="i-mail" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></g>
+<g id="i-github" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.7A5.2 5.2 0 0 0 19.9 5a4.9 4.9 0 0 0-.1-3.6s-1.1-.3-3.7 1.4a12.7 12.7 0 0 0-6.6 0C6.9 1.1 5.8 1.4 5.8 1.4A4.9 4.9 0 0 0 5.7 5 5.2 5.2 0 0 0 4.3 8.8c0 5.2 3.2 6.4 6.2 6.7a3.4 3.4 0 0 0-.9 2.6V22"/></g>
+<g id="i-linkedin" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="3"/><line x1="7.3" y1="10.4" x2="7.3" y2="17"/><circle cx="7.3" cy="7.1" r="1"/><path d="M11.4 17v-6.6M11.4 13.2c0-1.6 1-2.8 2.6-2.8s2.6 1.1 2.6 2.9V17"/></g>
+<g id="i-book" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></g>
+<g id="i-target" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></g>
+<g id="i-spark" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></g>
+<g id="i-code" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></g>
+<g id="i-db" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g>
+<g id="i-flow" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="7" height="5" rx="1.5"/><rect x="15" y="16" width="7" height="5" rx="1.5"/><path d="M5.5 8v7a3 3 0 0 0 3 3H15"/></g>
+<g id="i-layers" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></g>
+<g id="i-cap" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5"/></g>
+<g id="i-msg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-4-.9L3 21l1.9-4.9A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></g>
+</defs></svg>
+<nav class="nav">
+  <div class="nav__inner">
+    <a class="brand" href="../index.html">
+      <span class="brand__mark">ZC</span>
+      <span class="ko">최재연</span><span class="en">Zoe Choi</span>
+    </a>
+    <div class="nav__links">
+      <a href="../index.html#about"><span class="ko">소개</span><span class="en">About</span></a>
+      <a href="../index.html#skills"><span class="ko">기술</span><span class="en">Skills</span></a>
+      <a href="../index.html#architecture"><span class="ko">구조</span><span class="en">Architecture</span></a>
+      <a href="../index.html#projects"><span class="ko">프로젝트</span><span class="en">Projects</span></a>
+      <a href="../index.html#operations"><span class="ko">운영 기록</span><span class="en">Operations</span></a>
+      <a href="../index.html#career"><span class="ko">경력</span><span class="en">Career</span></a>
+      <a href="../index.html#contact"><span class="ko">연락</span><span class="en">Contact</span></a>
+      <a href="index.html" class="nav__ext"><span class="ko">노트</span><span class="en">Notes</span><svg viewBox="0 0 24 24"><use href="../index.html#i-arrow-up-right"/></svg></a>
+    </div>
+    
+  </div>
+</nav>
+
+<main class="notes-main">
+  <section class="band band--white">
+    <div class="wrap">
+      <a class="backlink" href="index.html"><svg viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg>노트 목록</a>
+      <div class="note-head rv">
+        <span class="eyebrow">Spark · YARN · 개념</span>
+        <h1>Spark 데이터 스큐 진단과 해결</h1>
+        <div class="detail__meta"><span><b>정리</b> 2026-10-14</span></div>
+      </div>
+      <article class="prose rv">
+<h2>한 줄 정의</h2>
+<p>shuffle 뒤 특정 키(또는 파티션)에 데이터가 몰려 task 한두 개가 전체 stage 시간을 잡아먹는 현상. 전체 데이터량이 아니라 분포가 문제.</p>
+<h2>자세히</h2>
+<h3>증상</h3>
+<ul><li>stage가 199/200처럼 마지막 task 몇 개에서 멈춤</li><li>데이터량은 그대로인데 job 시간만 늘어남</li><li>executor OOM, <code>Container killed by YARN for exceeding memory limits</code>, Shuffle Spill(Disk) 급증</li><li>특정 dt 파티션만 느림(입력 스큐), 또는 출력 파일 하나만 수 GB(쓰기 스큐)</li></ul>
+<h3>Spark UI가 어디 있나 (YARN 환경)</h3>
+<ul><li>Spark Master UI(8080)는 standalone 클러스터 전용. <code>--master yarn</code>으로 돌리면 없음</li><li>실행 중: YARN ResourceManager UI(8088) &gt; 해당 application &gt; Tracking URL(ApplicationMaster). driver가 띄운 4040 UI를 RM이 proxy로 보여줌. client 모드면 Airflow task 로그에 <code>tracking URL</code>이 찍힘</li><li>종료 후: Spark History Server(18080). <code>spark.eventLog.enabled=true</code>와 <code>spark.eventLog.dir</code>이 켜져 있어야 보임. 서버의 <code>spark-defaults.conf</code>에서 확인</li><li>Iceberg <code>$snapshots</code>의 summary에 <code>spark.app.id</code>(YARN application id)가 남으므로 커밋에서 바로 해당 app의 UI를 찾아갈 수 있음</li><li>탭: Jobs(전체 흐름, 어느 stage가 느린지), Stages(task 분위수, Spill, GC), SQL(물리 플랜, Exchange 키, AQE 표시), Executors(executor별 메모리, GC, 죽은 executor), Environment(실제 적용된 conf)</li></ul>
+<h3>확인 순서</h3>
+<ol><li>Spark UI &gt; Stages &gt; 느린 stage &gt; Summary Metrics. Duration, Shuffle Read Size/Records의 Max가 75th percentile의 5~10배 이상이면 스큐. Spill(Memory/Disk), GC Time도 같이 봄</li><li>SQL 탭 &gt; 해당 쿼리 &gt; 물리 플랜. 어느 <code>Exchange hashpartitioning(key)</code> 뒤의 stage인지로 원인 키 특정. AQE가 처리했으면 SortMergeJoin에 <code>skew=true</code>가 표시됨</li><li>키 분포 직접 확인 ``<code>python df.groupBy("key").count().orderBy(F.desc("count")).show(20) </code>`<code> 상위가 null, 빈 문자열, </code>00000000` 같은 기본값인 경우가 대부분</li><li>입력 스큐는 Iceberg 메타데이터로 확인. <code>$partitions</code>의 <code>record_count</code>로 dt별 편차, <code>$files</code>로 한 파티션에 거대 파일 1개 여부</li><li>Event log 또는 History Server에서 과거 실행과 task 분포 비교</li></ol>
+<h3>해결 (순서대로 시도)</h3>
+<ol><li>AQE skew join. Spark 3.2는 <code>spark.sql.adaptive.enabled</code>, <code>spark.sql.adaptive.skewJoin.enabled</code> 기본 true. <code>skewedPartitionFactor</code>(기본 5), <code>skewedPartitionThresholdInBytes</code>(기본 256MB)를 낮춰 감지 폭 조정. join에만 적용되고 groupBy 집계에는 적용 안 됨</li><li>무의미한 키 제거. join 키가 null이면 결과에 안 나오므로 join 전에 filter. 기본값 키는 별도 처리 후 union</li><li>한쪽이 작으면 broadcast. <code>F.broadcast(small_df)</code> 또는 <code>spark.sql.autoBroadcastJoinThreshold</code> 상향. shuffle 자체가 없어져 스큐 소멸</li><li>salting. 큰 쪽 키에 <code>key || '_' || (rand()*N).cast(int)</code>를 붙이고 작은 쪽은 0..N-1로 explode해서 join. groupBy는 salt 키로 1차 집계 후 원래 키로 2차 집계</li><li>쓰기 스큐는 쓰기 직전 분배 조정. <code>repartition(N, key)</code>, Iceberg <code>write.distribution-mode=hash|range</code>, <code>sortWithinPartitions</code></li><li>executor 메모리 증설은 증상 완화일 뿐 마지막 수단</li></ol>
+<h3>검증</h3>
+<ul><li>같은 stage의 Max task duration이 median의 2배 이내로 들어왔는지</li><li>Shuffle Spill(Disk) 0 근처인지</li><li>출력 파일 크기가 <code>$files</code>에서 고르게 나오는지</li></ul>
+<h2>왜 중요/어디서 씀</h2>
+<ul><li>리소스를 늘려도 안 빨라지는 job의 대부분이 스큐. 원인은 코드 한 줄(null 키, 기본값 키)인 경우가 많음</li><li>흔한 구성: <code>spark.sql.adaptive.coalescePartitions.enabled=true</code>만 명시하고 AQE 자체와 skewJoin은 3.2 기본값(on)에 의존. Hive to Iceberg 마이그레이션 같은 대량 쓰기는 <code>repartition(write_parallelism)</code> 후 <code>sortWithinPartitions</code>로 쓰기 분배를 맞춤</li></ul>
+<h2>예시</h2>
+<pre><code class="lang-python"># 1 키 분포
+df.groupBy("user_id").count().orderBy(F.desc("count")).show(10)
+
+# 2 null 키 분리
+valid = big.filter(F.col("user_id").isNotNull())
+joined = valid.join(small, "user_id")
+
+# 3 salting join (N=16)
+N = 16
+big_s = big.withColumn("salt", (F.rand() * N).cast("int"))
+small_s = small.withColumn("salt", F.explode(F.array([F.lit(i) for i in range(N)])))
+joined = big_s.join(small_s, ["user_id", "salt"]).drop("salt")
+
+# 4 salting groupBy (2단계 집계)
+stage1 = (big.withColumn("salt", (F.rand() * N).cast("int"))
+             .groupBy("user_id", "salt").agg(F.sum("amount").alias("amount")))
+result = stage1.groupBy("user_id").agg(F.sum("amount").alias("amount"))</code></pre>
+<h2>용어 보충</h2>
+<h3>Summary Metrics 분위수 표</h3>
+<p>stage 하나는 task 여러 개(예: 200개)로 실행됨. Stages 탭에서 stage를 누르면 그 task들의 지표를 정렬해 Min, 25th, Median, 75th, Max 다섯 값으로 요약한 표가 나옴. 행은 Duration, GC Time, Shuffle Read Size/Records, Shuffle Write, Spill(Memory/Disk) 등.</p>
+<ul><li>정상: Min과 Max가 비슷. 예 <code>Duration 3s / 4s / 5s / 6s / 8s</code></li><li>스큐: Max만 튐. 예 <code>Duration 2s / 3s / 4s / 5s / 38min</code>, <code>Shuffle Read 10MB / 12MB / 15MB / 18MB / 9.8GB</code></li><li>Spill(Disk)은 task 메모리에 안 들어가 디스크로 넘친 양. 스큐 task에서만 0이 아니면 확정</li></ul>
+<h3>스큐 판정 기준</h3>
+<ul><li>AQE 내장 기준: shuffle 파티션 크기가 Median의 5배 이상이고 256MB 이상이면 skew로 간주(<code>skewedPartitionFactor=5</code>, <code>skewedPartitionThresholdInBytes=256MB</code>)</li><li>실무 기준: Max Duration이 Median의 3~5배를 넘고, 그 task 하나가 stage 전체 시간을 결정하면 스큐로 보고 조치. 2배 이내면 정상 범위</li><li>절대 시간도 봄. Median 1초에 Max 5초는 무시, Median 1분에 Max 30분은 조치</li></ul>
+<h3>shuffle.partitions</h3>
+<p><code>spark.sql.shuffle.partitions</code>. join, groupBy, distinct처럼 shuffle이 생기는 연산 뒤에 만들어지는 파티션(=task) 수. 기본 200. 데이터를 키 해시로 200개 바구니에 나눠 담고 바구니마다 task 1개가 처리함. 스큐는 특정 바구니 하나가 비정상적으로 큰 상태. 바구니 수를 늘려도 같은 키는 같은 바구니로 가므로 스큐는 안 풀림</p>
+<h3>AQE (Adaptive Query Execution)</h3>
+<p>Catalyst 옵티마이저는 실행 전에 통계 추정으로 플랜을 짬. AQE는 실행 중 stage가 끝날 때마다 실제 shuffle 결과 크기를 보고 다음 stage 플랜을 고쳐 짬. Spark 3.0 도입, 3.2부터 기본 on. 하는 일 세 가지:</p>
+<ol><li>coalescePartitions: 작은 shuffle 파티션을 합쳐 task 수를 줄임. 200개 바구니가 대부분 비어 있으면 20개로</li><li>skewJoin: 큰 shuffle 파티션을 여러 task로 쪼개고 반대편을 복제해 join. join에만 적용</li><li>join 전략 전환: 실행해 보니 한쪽이 작으면 SortMergeJoin을 BroadcastHashJoin으로 바꿈</li></ol>
+<p>"알아서 플랜을 짜준다"는 반은 맞음. 처음 플랜은 Catalyst가 짜고, AQE는 실제 데이터를 본 뒤 수정하는 역할. 코드가 만든 스큐(null 키, 집계 스큐)는 못 고침</p>
+<h2>웹 UI 없이 감지하는 방법</h2>
+<p>UI는 사람이 원인을 볼 때 쓰고, 감지는 자동화한다. UI에 보이는 모든 수치는 REST API와 event log에도 있다.</p>
+<ol><li>Spark REST API (실행 중은 driver 4040 또는 RM proxy, 종료 후는 History Server 18080, 같은 경로)<ul><li><code>/api/v1/applications/{appId}/stages</code> : stage 목록과 소요 시간</li><li><code>/api/v1/applications/{appId}/stages/{stageId}/{attempt}/taskSummary?quantiles=0.5,0.75,1.0</code> : UI의 분위수 표 그대로. <code>executorRunTime</code>, <code>shuffleReadMetrics.readBytes</code>, <code>diskBytesSpilled</code></li><li>배치 뒤 Airflow 태스크가 호출해 <code>max/median</code>이 임계값 넘으면 알림</li></ul></li><li>Event log 파일 (<code>spark.eventLog.dir</code>, JSON lines). <code>SparkListenerTaskEnd</code> 레코드를 모아 stage별 분포 계산. History Server 없이도 가능</li><li>SparkListener를 애플리케이션 안에 등록. <code>onStageCompleted</code>에서 task 분포를 계산해 로그나 메트릭으로 내보냄. PySpark는 py4j로 Java listener 필요해 Scala/Java 잡에 적합</li><li>실행 전 사전 점검. 무거운 join 전에 <code>groupBy(key).count()</code> 상위 키 비율을 로그로 남기고 임계값 초과 시 경고. Iceberg 입력은 <code>$partitions</code>의 <code>record_count</code> 편차로 미리 확인</li><li>결과 신호. 출력 <code>$files</code>에서 한 파일만 거대하면 쓰기 스큐. Airflow 로그의 <code>Stage N (199 + 1) / 200</code>이 오래 유지되면 스큐 의심</li><li>메트릭 싱크. <code>spark.metrics.conf</code>로 Prometheus/Graphite에 executor 지표 전송. task 분위수는 안 나오므로 보조용</li></ol>
+<pre><code class="lang-python">import requests, statistics
+base = f"{history}/api/v1/applications/{app_id}"
+for st in requests.get(f"{base}/stages").json():
+    sid, att = st["stageId"], st["attemptId"]
+    q = requests.get(f"{base}/stages/{sid}/{att}/taskSummary",
+                     params={"quantiles": "0.5,1.0"}).json()
+    med, mx = q["executorRunTime"]
+    if med &gt; 0 and mx / med &gt; 5 and mx &gt; 60_000:
+        print(f"skew stage={sid} median={med}ms max={mx}ms")</code></pre>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="foot__inner">
+    <div class="foot__id">
+      <span class="brand__mark">ZC</span>
+      <span class="ko">최재연 · 데이터 엔지니어</span><span class="en">Jaeyeon Choi · Data Engineer</span>
+    </div>
+    <small>© <span id="year">2026</span> Jaeyeon Choi</small>
+    <div class="foot__links">
+      <a href="index.html">Notes</a>
+      <a href="mailto:moonfg9@gmail.com">Email</a>
+      <a href="https://github.com/Zoe-Choi" rel="me noopener" target="_blank">GitHub</a>
+      <a href="https://www.linkedin.com/in/jaeyeon-choi-614026245" rel="me noopener" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+<script>document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')});</script>
+</body>
+</html>

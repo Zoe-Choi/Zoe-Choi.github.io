@@ -64,8 +64,36 @@
         <h1>개념 정리</h1>
         <p class="lead">데이터 엔지니어링 개념과 기술 검토 기록을 정리합니다.</p>
       </div>
-      <div class="chips rv"><button type="button" class="chip is-on" data-filter="*">전체 <i>18</i></button><button type="button" class="chip" data-filter="Spark · YARN">Spark · YARN <i>4</i></button><button type="button" class="chip" data-filter="Iceberg · Lakehouse">Iceberg · Lakehouse <i>2</i></button><button type="button" class="chip" data-filter="저장소 · 인프라">저장소 · 인프라 <i>5</i></button><button type="button" class="chip" data-filter="운영 · 모니터링">운영 · 모니터링 <i>1</i></button><button type="button" class="chip" data-filter="CI/CD · 배포">CI/CD · 배포 <i>3</i></button><button type="button" class="chip" data-filter="데이터 거버넌스">데이터 거버넌스 <i>2</i></button><button type="button" class="chip" data-filter="Python · DB">Python · DB <i>1</i></button></div>
+      <div class="chips rv"><button type="button" class="chip is-on" data-filter="*">전체 <i>51</i></button><button type="button" class="chip" data-filter="Spark · YARN">Spark · YARN <i>13</i></button><button type="button" class="chip" data-filter="Iceberg · Lakehouse">Iceberg · Lakehouse <i>11</i></button><button type="button" class="chip" data-filter="저장소 · 인프라">저장소 · 인프라 <i>10</i></button><button type="button" class="chip" data-filter="운영 · 모니터링">운영 · 모니터링 <i>4</i></button><button type="button" class="chip" data-filter="CI/CD · 배포">CI/CD · 배포 <i>4</i></button><button type="button" class="chip" data-filter="데이터 거버넌스">데이터 거버넌스 <i>2</i></button><button type="button" class="chip" data-filter="Python · DB">Python · DB <i>7</i></button></div>
       <ul class="note-list rv">
+      <li class="note-row" data-cat="운영 · 모니터링">
+        <a href="웹로그-에이전트-중앙-관리-방식-비교.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-12-02</span><span class="note-row__kind note-row__kind--guide">가이드</span><span class="note-row__cat">운영 · 모니터링</span></span>
+          <strong class="note-row__title">OpenTelemetry Collector 에이전트 중앙 관리 방식 비교</strong>
+          <span class="note-row__ex">여러 팀 서버에 설치한 OTel Collector 에이전트의 설정을 중앙에서 관리하는 방식 4가지를 비교하고, 기존 Git 저장소와 아티팩트 저장소로 설정 pull을 직접 구성하기로 정한 기록.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="저장소 · 인프라">
+        <a href="opensearch-analysis-nori-플러그인.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-11-20</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">저장소 · 인프라</span></span>
+          <strong class="note-row__title">OpenSearch analysis-nori 플러그인</strong>
+          <span class="note-row__ex">한국어 문장을 형태소 단위로 쪼개 검색되게 해 주는 OpenSearch 공식 추가 플러그인</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Python · DB">
+        <a href="적재-코드-리팩토링-정리.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-11-17</span><span class="note-row__kind note-row__kind--guide">가이드</span><span class="note-row__cat">Python · DB</span></span>
+          <strong class="note-row__title">실패를 삼키는 코드 정리: 예외 후 None, 빈 값 반환 걷어내기</strong>
+          <span class="note-row__ex">Airflow DAG와 Iceberg 적재 코드에서 "실패 시 None 또는 빈 값 반환 후 계속 진행" 패턴을 조사하고 정리한 기록.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="운영 · 모니터링">
+        <a href="dag-실패-sms-알림.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-11-17</span><span class="note-row__kind note-row__kind--guide">가이드</span><span class="note-row__cat">운영 · 모니터링</span></span>
+          <strong class="note-row__title">Airflow DAG 실패 알림을 run당 1건으로 묶기</strong>
+          <span class="note-row__ex">Airflow에서 task 실패마다 나가던 알림을 DAG run당 1건 요약으로 바꾼 기록.</span>
+        </a>
+      </li>
       <li class="note-row" data-cat="Spark · YARN">
         <a href="spark-대체-엔진-검토.html">
           <span class="note-row__meta"><span class="note-row__date">2026-11-04</span><span class="note-row__kind note-row__kind--guide">가이드</span><span class="note-row__cat">Spark · YARN</span></span>
@@ -80,6 +108,13 @@
           <span class="note-row__ex">지금 구조에서 쿠버네티스로 옮길 때 막히는 지점</span>
         </a>
       </li>
+      <li class="note-row" data-cat="Iceberg · Lakehouse">
+        <a href="iceberg-binpack-compaction.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-11-04</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Iceberg · Lakehouse</span></span>
+          <strong class="note-row__title">Iceberg binpack compaction</strong>
+          <span class="note-row__ex">작은 파일들을 목표 크기만큼 묶어 큰 파일로 다시 쓰는 compaction 방식. 데이터 순서는 그대로 유지</span>
+        </a>
+      </li>
       <li class="note-row" data-cat="저장소 · 인프라">
         <a href="cephfs-구조.html">
           <span class="note-row__meta"><span class="note-row__date">2026-11-04</span><span class="note-row__kind note-row__kind--guide">가이드</span><span class="note-row__cat">저장소 · 인프라</span></span>
@@ -87,11 +122,165 @@
           <span class="note-row__ex">graph LR</span>
         </a>
       </li>
+      <li class="note-row" data-cat="Spark · YARN">
+        <a href="yarn-resourcemanager와-nodemanager.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-30</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Spark · YARN</span></span>
+          <strong class="note-row__title">YARN ResourceManager와 NodeManager</strong>
+          <span class="note-row__ex">ResourceManager 는 마스터에서 클러스터 자원을 배정, NodeManager 는 워커 노드마다 떠서 컨테이너를 실제 실행</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Python · DB">
+        <a href="oracle-redo-log와-archive-log.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-28</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Python · DB</span></span>
+          <strong class="note-row__title">Oracle redo log와 archive log</strong>
+          <span class="note-row__ex">같은 변경 기록이며 보관 단계만 다름. online redo log는 실시간으로 덮어쓰며 기록하는 파일, archived redo log는 꽉 찬 online redo를 복사해 보존하는 파일</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="저장소 · 인프라">
+        <a href="cdc와-ddl-변경.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-28</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">저장소 · 인프라</span></span>
+          <strong class="note-row__title">CDC와 DDL 변경</strong>
+          <span class="note-row__ex">DDL 은 테이블 구조를 바꾸는 명령 (ALTER TABLE 컬럼 추가, 타입 변경, 이름 변경, 삭제, TRUNCATE). CDC 는 redo 의 변경을 현재 구조에 대입하므로 구조가 바뀌면…</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="저장소 · 인프라">
+        <a href="cdc-스트리밍과-airflow-배치의-역할-분담.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-28</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">저장소 · 인프라</span></span>
+          <strong class="note-row__title">CDC 스트리밍과 Airflow 배치의 역할 분담</strong>
+          <span class="note-row__ex">Oracle - Debezium - Kafka CDC는 원본 변경분을 실시간 복제하는 단계이고, Airflow 배치는 복제된 raw 데이터를 마트로 가공하고 테이블을 유지보수하는 단계라 서로 대…</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Python · DB">
+        <a href="oracle-logminer와-xstream.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-26</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Python · DB</span></span>
+          <strong class="note-row__title">Oracle LogMiner와 XStream</strong>
+          <span class="note-row__ex">둘 다 Oracle redo 로그에서 행 단위 변경(INSERT, UPDATE, DELETE)을 꺼내는 CDC 통로. LogMiner 는 기본 포함 패키지, XStream 은 GoldenGate…</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="저장소 · 인프라">
+        <a href="flink-핵심-개념.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-22</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">저장소 · 인프라</span></span>
+          <strong class="note-row__title">Flink 핵심 개념</strong>
+          <span class="note-row__ex">상태(state)와 시간(event time)을 1급으로 다루는 레코드 단위 true streaming 엔진. 배치는 "끝이 있는 스트림"으로 취급.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Spark · YARN">
+        <a href="spark-장애-복구-단위와-재처리.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-20</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Spark · YARN</span></span>
+          <strong class="note-row__title">Spark 장애 복구 단위와 재처리</strong>
+          <span class="note-row__ex">Spark는 task와 stage 수준에서만 자동 복구한다. application이 죽으면 처음부터다. "실패 지점부터 재시작"은 Spark 기능이 아니라 Airflow task 분할, 멱등 쓰…</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Spark · YARN">
+        <a href="spark-dynamic-allocation-동작.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-20</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Spark · YARN</span></span>
+          <strong class="note-row__title">Spark dynamic allocation 동작</strong>
+          <span class="note-row__ex">드라이버의 ExecutorAllocationManager가 대기 태스크 수를 보고 executor를 요청·반납한다. Spark 설정이며 YARN은 컨테이너를 주고 회수하는 역할만 한다.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Python · DB">
+        <a href="oracle-undo-블록.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-20</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Python · DB</span></span>
+          <strong class="note-row__title">Oracle undo 블록</strong>
+          <span class="note-row__ex">Oracle이 데이터 블록을 수정하기 전에 변경 전 값을 기록해 두는 undo 테이블스페이스의 블록. 롤백, 읽기 일관성, flashback query의 재료.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Python · DB">
+        <a href="oracle-flashback-query-as-of-scn.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-20</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Python · DB</span></span>
+          <strong class="note-row__title">Oracle flashback query AS OF SCN</strong>
+          <span class="note-row__ex">FROM &lt;table AS OF SCN n으로 특정 SCN 시점의 테이블 상태를 읽는다. undo 블록으로 과거 모습을 재구성하므로 undo 보존 범위 안에서만 된다.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Iceberg · Lakehouse">
+        <a href="nessie-gc.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-20</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Iceberg · Lakehouse</span></span>
+          <strong class="note-row__title">Nessie GC</strong>
+          <span class="note-row__ex">Nessie의 모든 ref(브랜치·태그)를 훑어 살아있는 Iceberg 파일 목록을 만들고, 테이블 폴더에서 그 목록에 없는 파일만 지우는 별도 CLI(nessie-gc). 브랜치는 지우지 않는다.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Iceberg · Lakehouse">
+        <a href="iceberg-스키마-진화.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-20</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Iceberg · Lakehouse</span></span>
+          <strong class="note-row__title">Iceberg 스키마 진화</strong>
+          <span class="note-row__ex">컬럼을 이름이 아닌 field id로 추적해 추가·삭제·이름 변경·타입 확장을 메타데이터 커밋만으로 처리한다. 기존 데이터 파일은 다시 쓰지 않는다.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Iceberg · Lakehouse">
+        <a href="iceberg-expire_snapshots와-remove_orphan_files.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-20</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Iceberg · Lakehouse</span></span>
+          <strong class="note-row__title">Iceberg expire_snapshots와 remove_orphan_files</strong>
+          <span class="note-row__ex">expire는 장부(metadata)에서 옛 스냅샷을 빼고 그 스냅샷만 쓰던 파일을 지운다. orphan은 폴더를 훑어 어떤 스냅샷에도 없는 파일을 지운다. 보는 방향이 반대라 둘 다 필요하다.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Iceberg · Lakehouse">
+        <a href="iceberg-cow와-mor.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-20</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Iceberg · Lakehouse</span></span>
+          <strong class="note-row__title">Iceberg COW와 MOR</strong>
+          <span class="note-row__ex">Copy-on-Write는 row 하나를 바꿔도 그 row가 든 데이터 파일을 통째로 다시 쓰고, Merge-on-Read는 변경 내용을 delete 파일로 따로 적어 두고 읽을 때 합친다.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Iceberg · Lakehouse">
+        <a href="hudi-vs-iceberg-트레이드오프.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-20</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Iceberg · Lakehouse</span></span>
+          <strong class="note-row__title">Hudi vs Iceberg 트레이드오프</strong>
+          <span class="note-row__ex">둘 다 object storage 위의 Parquet 파일에 ACID, snapshot, upsert를 얹는 table format. Hudi는 "upsert 적재 파이프라인"이 중심 설계, I…</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Iceberg · Lakehouse">
+        <a href="history와-master-적재-구분-기준.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-15</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Iceberg · Lakehouse</span></span>
+          <strong class="note-row__title">history와 master 적재 구분 기준</strong>
+          <span class="note-row__ex">구분 기준은 "날짜 컬럼이 있느냐"가 아니라 "날짜가 정해진 뒤 그 행이 바뀌느냐"다. 바뀌지 않으면 history, 바뀌면 master.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Spark · YARN">
+        <a href="spark-ui-읽기.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-15</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Spark · YARN</span></span>
+          <strong class="note-row__title">Spark UI 읽기</strong>
+          <span class="note-row__ex">Spark History(UI)의 Jobs, Stages, SQL 탭은 각각 액션, shuffle 경계, 물리 계획 단위로 같은 실행을 다른 해상도로 보여 준다.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Spark · YARN">
+        <a href="spark-운영-장애-대응-체크리스트.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-14</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Spark · YARN</span></span>
+          <strong class="note-row__title">Spark 운영 장애 대응 체크리스트</strong>
+          <span class="note-row__ex">YARN 위 Spark 배치를 운영할 때 장애를 읽고, 끊고, 다시 돌리는 데 필요한 최소 지식 묶음. 스큐는 그중 하나일 뿐.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Spark · YARN">
+        <a href="spark-데이터-스큐-진단과-해결.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-14</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Spark · YARN</span></span>
+          <strong class="note-row__title">Spark 데이터 스큐 진단과 해결</strong>
+          <span class="note-row__ex">shuffle 뒤 특정 키(또는 파티션)에 데이터가 몰려 task 한두 개가 전체 stage 시간을 잡아먹는 현상. 전체 데이터량이 아니라 분포가 문제.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Iceberg · Lakehouse">
+        <a href="iceberg-메타데이터-조회-방법.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-14</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Iceberg · Lakehouse</span></span>
+          <strong class="note-row__title">Iceberg 메타데이터 조회 방법</strong>
+          <span class="note-row__ex">Iceberg 테이블의 파일, 파티션, 스냅샷 정보를 데이터 스캔 없이 메타데이터 테이블(.files, .partitions, .snapshots 등)이나 API로 읽는 방법.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="CI/CD · 배포">
+        <a href="git-fetch.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-07</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">CI/CD · 배포</span></span>
+          <strong class="note-row__title">git fetch</strong>
+          <span class="note-row__ex">원격 저장소의 커밋 객체와 브랜치 위치를 내 로컬 저장소로 내려받기만 하고, 내 작업 브랜치와 작업 디렉터리는 건드리지 않는 명령.</span>
+        </a>
+      </li>
       <li class="note-row" data-cat="CI/CD · 배포">
         <a href="python-ci-정적-검사-도구.html">
           <span class="note-row__meta"><span class="note-row__date">2026-10-02</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">CI/CD · 배포</span></span>
           <strong class="note-row__title">Python CI 정적 검사 도구 (compileall, ruff, pytest)</strong>
           <span class="note-row__ex">실행 없이 문법을 보는 compileall, 실행 없이 확실한 버그 패턴을 보는 ruff, 실제로 실행해 기대값을 대조하는 pytest. CI에서 비용이 낮은 순서로 쌓는다.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Iceberg · Lakehouse">
+        <a href="iceberg-hidden-partitioning.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-09-30</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Iceberg · Lakehouse</span></span>
+          <strong class="note-row__title">Iceberg hidden partitioning</strong>
+          <span class="note-row__ex">기존 컬럼에 변환(month, day, bucket 등)을 걸어 파티션 값을 Iceberg가 스스로 계산하는 방식. 파티션 전용 컬럼을 따로 두지 않는다.</span>
         </a>
       </li>
       <li class="note-row" data-cat="CI/CD · 배포">
@@ -108,11 +297,32 @@
           <span class="note-row__ex">executor는 Spark가 일을 시키는 작업반 하나이고, vcore는 그 반에 배정된 일손 수, num_executors는 반을 몇 개 만들지다. 총 처리 능력 = 반 개수 x 반당 일손.</span>
         </a>
       </li>
+      <li class="note-row" data-cat="운영 · 모니터링">
+        <a href="구성-드리프트.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-09-10</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">운영 · 모니터링</span></span>
+          <strong class="note-row__title">구성 드리프트 (Configuration Drift)</strong>
+          <span class="note-row__ex">동일하게 맞춰둔 서버/노드들의 실제 설치 상태가 시간이 지나며 서로 갈라진 것. 선언된 구성과 실물의 차이도 포함한다.</span>
+        </a>
+      </li>
       <li class="note-row" data-cat="Spark · YARN">
         <a href="namenode-힙과-datanode-메모리.html">
           <span class="note-row__meta"><span class="note-row__date">2026-09-10</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Spark · YARN</span></span>
           <strong class="note-row__title">NameNode 힙과 DataNode 메모리</strong>
           <span class="note-row__ex">NameNode 힙은 파일과 블록의 개수에 비례하는 메타데이터 저장 공간이고, DataNode 서버의 물리 메모리는 사실상 같은 노드의 YARN NodeManager 컨테이너용이다. 둘은 해결하…</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Python · DB">
+        <a href="nvl과-coalesce.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-09-09</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Python · DB</span></span>
+          <strong class="note-row__title">NVL과 COALESCE (NULL 대체)</strong>
+          <span class="note-row__ex">NVL(expr1, expr2)는 Oracle 전용 함수로, expr1이 NULL이면 expr2를 대신 반환한다. 표준 SQL 대응은 COALESCE.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="저장소 · 인프라">
+        <a href="airflow-celery-큐와-태스크-라우팅.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-09-08</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">저장소 · 인프라</span></span>
+          <strong class="note-row__title">Airflow Celery 큐와 태스크 라우팅</strong>
+          <span class="note-row__ex">Airflow CeleryExecutor의 큐는 브로커(Redis) 안의 이름 붙은 대기열이고, 워커가 어느 큐를 구독하는지가 태스크의 실행 노드를 결정한다.</span>
         </a>
       </li>
       <li class="note-row" data-cat="운영 · 모니터링">
@@ -157,6 +367,20 @@
           <span class="note-row__ex">PII(Personally Identifiable Information, 개인식별정보)는 특정 개인을 식별할 수 있는 정보다. 단독으로 식별되거나(직접), 조합하면 식별되는(간접) 데이터를 포함…</span>
         </a>
       </li>
+      <li class="note-row" data-cat="Spark · YARN">
+        <a href="spark-yarn-jar-분배와-spark-yarn-jars.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-07-09</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Spark · YARN</span></span>
+          <strong class="note-row__title">Spark YARN jar 분배와 spark.yarn.jars</strong>
+          <span class="note-row__ex">YARN 위 Spark는 실행에 필요한 jar를 워커 컨테이너로 localize하는데, spark.yarn.jars를 HDFS로 지정하면 매 submit마다 하던 로컬 jar 패키징/업로드를 없…</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Spark · YARN">
+        <a href="spark-storeassignmentpolicy.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-07-08</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Spark · YARN</span></span>
+          <strong class="note-row__title">Spark storeAssignmentPolicy</strong>
+          <span class="note-row__ex">테이블에 데이터를 write/INSERT할 때 소스 컬럼 타입을 대상 컬럼 타입으로 바꾸는(store assignment) 암묵적 캐스팅 규칙을 정하는 Spark 설정(spark.sql.stor…</span>
+        </a>
+      </li>
       <li class="note-row" data-cat="저장소 · 인프라">
         <a href="s3-multipart-upload.html">
           <span class="note-row__meta"><span class="note-row__date">2026-06-30</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">저장소 · 인프라</span></span>
@@ -176,6 +400,13 @@
           <span class="note-row__meta"><span class="note-row__date">2026-06-26</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Spark · YARN</span></span>
           <strong class="note-row__title">YARN Application ID</strong>
           <span class="note-row__ex">YARN에서 실행 중인 Spark, MapReduce 같은 작업 하나를 식별하는 고유 ID.</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Spark · YARN">
+        <a href="spark-대용량-iceberg-마이그레이션-실패-원인과-해결.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-06-26</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Spark · YARN</span></span>
+          <strong class="note-row__title">Spark 대용량 Iceberg 마이그레이션 실패 원인과 해결</strong>
+          <span class="note-row__ex">큰 Hive to Iceberg 작업에서 작업이 너무 커서 executor, shuffle, writer가 버티지 못하는 문제.</span>
         </a>
       </li>
       <li class="note-row" data-cat="Iceberg · Lakehouse">

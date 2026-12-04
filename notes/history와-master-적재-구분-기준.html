@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>history와 master 적재 구분 기준 · Zoe Choi</title>
+<meta name="description" content="구분 기준은 &quot;날짜 컬럼이 있느냐&quot;가 아니라 &quot;날짜가 정해진 뒤 그 행이 바뀌느냐&quot;다. 바뀌지 않으면 history, 바뀌면 master.">
+<link rel="canonical" href="https://zoe-choi.github.io/notes/history%EC%99%80-master-%EC%A0%81%EC%9E%AC-%EA%B5%AC%EB%B6%84-%EA%B8%B0%EC%A4%80.html">
+<meta property="og:site_name" content="Zoe Choi">
+<meta property="og:title" content="history와 master 적재 구분 기준">
+<meta property="og:description" content="구분 기준은 &quot;날짜 컬럼이 있느냐&quot;가 아니라 &quot;날짜가 정해진 뒤 그 행이 바뀌느냐&quot;다. 바뀌지 않으면 history, 바뀌면 master.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://zoe-choi.github.io/notes/history%EC%99%80-master-%EC%A0%81%EC%9E%AC-%EA%B5%AC%EB%B6%84-%EA%B8%B0%EC%A4%80.html">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="notes-body">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="i-arrow-right" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></g>
+<g id="i-arrow-left" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></g>
+<g id="i-arrow-up-right" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></g>
+<g id="i-chevron-right" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></g>
+<g id="i-mail" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></g>
+<g id="i-github" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.7A5.2 5.2 0 0 0 19.9 5a4.9 4.9 0 0 0-.1-3.6s-1.1-.3-3.7 1.4a12.7 12.7 0 0 0-6.6 0C6.9 1.1 5.8 1.4 5.8 1.4A4.9 4.9 0 0 0 5.7 5 5.2 5.2 0 0 0 4.3 8.8c0 5.2 3.2 6.4 6.2 6.7a3.4 3.4 0 0 0-.9 2.6V22"/></g>
+<g id="i-linkedin" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="3"/><line x1="7.3" y1="10.4" x2="7.3" y2="17"/><circle cx="7.3" cy="7.1" r="1"/><path d="M11.4 17v-6.6M11.4 13.2c0-1.6 1-2.8 2.6-2.8s2.6 1.1 2.6 2.9V17"/></g>
+<g id="i-book" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></g>
+<g id="i-target" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></g>
+<g id="i-spark" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></g>
+<g id="i-code" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></g>
+<g id="i-db" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g>
+<g id="i-flow" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="7" height="5" rx="1.5"/><rect x="15" y="16" width="7" height="5" rx="1.5"/><path d="M5.5 8v7a3 3 0 0 0 3 3H15"/></g>
+<g id="i-layers" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></g>
+<g id="i-cap" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5"/></g>
+<g id="i-msg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-4-.9L3 21l1.9-4.9A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></g>
+</defs></svg>
+<nav class="nav">
+  <div class="nav__inner">
+    <a class="brand" href="../index.html">
+      <span class="brand__mark">ZC</span>
+      <span class="ko">최재연</span><span class="en">Zoe Choi</span>
+    </a>
+    <div class="nav__links">
+      <a href="../index.html#about"><span class="ko">소개</span><span class="en">About</span></a>
+      <a href="../index.html#skills"><span class="ko">기술</span><span class="en">Skills</span></a>
+      <a href="../index.html#architecture"><span class="ko">구조</span><span class="en">Architecture</span></a>
+      <a href="../index.html#projects"><span class="ko">프로젝트</span><span class="en">Projects</span></a>
+      <a href="../index.html#operations"><span class="ko">운영 기록</span><span class="en">Operations</span></a>
+      <a href="../index.html#career"><span class="ko">경력</span><span class="en">Career</span></a>
+      <a href="../index.html#contact"><span class="ko">연락</span><span class="en">Contact</span></a>
+      <a href="index.html" class="nav__ext"><span class="ko">노트</span><span class="en">Notes</span><svg viewBox="0 0 24 24"><use href="../index.html#i-arrow-up-right"/></svg></a>
+    </div>
+    
+  </div>
+</nav>
+
+<main class="notes-main">
+  <section class="band band--white">
+    <div class="wrap">
+      <a class="backlink" href="index.html"><svg viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg>노트 목록</a>
+      <div class="note-head rv">
+        <span class="eyebrow">Iceberg · Lakehouse · 개념</span>
+        <h1>history와 master 적재 구분 기준</h1>
+        <div class="detail__meta"><span><b>정리</b> 2026-10-15</span></div>
+      </div>
+      <article class="prose rv">
+<h2>한 줄 정의</h2>
+<p>구분 기준은 "날짜 컬럼이 있느냐"가 아니라 "날짜가 정해진 뒤 그 행이 바뀌느냐"다. 바뀌지 않으면 history, 바뀌면 master.</p>
+<h2>자세히</h2>
+<p>한 일배치 적재 프레임워크 기준.</p>
+<div class="tbl"><table><thead><tr><th></th><th>history (일별 누적)</th><th>master (일별 전체 교체)</th></tr></thead><tbody><tr><td>추출</td><td>기준 날짜 컬럼이 전일인 행만</td><td>매일 테이블 전체</td></tr><tr><td>저장</td><td>dt 파티션에 쌓음(<code>overwritePartitions</code>)</td><td>테이블 전체 교체(<code>replace</code>, 현재 상태 스냅샷)</td></tr><tr><td>원천 부하</td><td>전일분만 읽음. 날짜 컬럼 인덱스(힌트) 필요</td><td>전체 스캔. 작은 테이블 전제</td></tr><tr><td>보존</td><td>과거 날짜 전부 누적</td><td>어제 상태는 사라짐</td></tr><tr><td>과거 행 UPDATE 반영</td><td>안 됨(이미 적재된 파티션은 재추출 안 함)</td><td>됨(매일 전체 다시 읽음)</td></tr><tr><td>과거 행 DELETE 반영</td><td>안 됨</td><td>됨</td></tr></tbody></table></div>
+<h3>판단 질문 (순서대로)</h3>
+<ol><li>날짜 컬럼이 있고, 그 값이 행 생성 시점에 정해진 뒤 바뀌지 않는가. 아니면(갱신일, 최종 집계일 등) -&gt; master</li><li>그 날짜가 정해진 뒤 행의 다른 컬럼이 UPDATE되거나 행이 DELETE되는가. 그렇다 -&gt; master. 상태 컬럼이 나중에 바뀌는 거래 테이블도 여기 해당하면 master 또는 재적재 윈도우 필요</li><li>1, 2를 통과했고 소비자가 "특정 날짜에 무슨 일이 있었나"를 보는가 -&gt; history</li><li>1, 2를 통과했지만 소비자가 "지금 유효한 목록"만 보고 테이블이 작은가 -&gt; master도 가능. history로 하면 현재 상태를 만들려고 전 파티션을 읽어야 함</li></ol>
+<h3>행이 바뀌는데도 history로 쌓는 경우 (예외, 실제 존재)</h3>
+<ul><li>테이블이 커서 매일 전체 스캔이 불가능하면 2번에 걸려도 history로 간다. master가 물리적으로 안 되기 때문</li><li>이때는 "변경이 반영되지 않는다"를 알고 쓰는 것이므로 다음을 같이 정해 둔다<ol><li>어떤 컬럼이 나중에 바뀌는지(상태, 금액 정정 등)와 보통 며칠 안에 바뀌는지</li><li>재적재 윈도우: 매일 전일 1개 파티션이 아니라 최근 N일 파티션을 다시 추출해 덮어씀. N은 1번의 "며칠 안에"로 정함</li><li>윈도우 밖 변경은 포기하거나, 수정일 컬럼이 있으면 그 컬럼 기준 증분 + MERGE로 전환 검토</li><li>소비자에게 "D+N 이후 변경 미반영" 고지</li></ol></li><li>기준은 "바뀌면 master"가 아니라 "바뀌면 master, 단 master가 불가능할 만큼 크면 history + 재적재 윈도우"</li></ul>
+<h3>코드성 테이블이 생성일을 가진 경우</h3>
+<ul><li>코드 행은 생성 뒤 사용 여부, 명칭이 바뀌는 일이 흔하다 -&gt; 2번에서 master</li><li>생성 뒤 절대 안 바뀌는 로그형 코드 이력이면 history 가능. 단 소비자는 보통 현재 코드표를 원하므로 master가 기본</li><li>둘 다 필요하면 master로 적재하고 Iceberg 스냅샷이나 일별 파티션 스냅샷으로 이력을 남기는 쪽이 history보다 안전</li></ul>
+<h2>왜 중요/어디서 씀</h2>
+<ul><li>history로 잘못 넣으면 과거 행 변경이 영원히 반영되지 않아 원천과 어긋난다. master로 잘못 넣으면 큰 테이블 전체 스캔으로 원천 DB에 부하가 간다</li><li>요청 양식에서 다른 팀에게 물을 것은 "증분 컬럼 유무"가 아니라 "해당 날짜 이후 행이 UPDATE/DELETE되는가"</li></ul>
+<h2>예시</h2>
+<p>요청 양식 문구:</p>
+<pre><code>- 날짜 컬럼: (행이 처음 INSERT될 때 정해지고 이후 바뀌지 않는 컬럼. 수정일/집계일은 제외)
+- 위 날짜가 정해진 뒤 해당 행이 UPDATE 또는 DELETE되는 경우가 있습니까? (예 / 아니오 / 일부 컬럼만: 컬럼명)
+- 아니오 -&gt; 날짜별 누적(history). 예 -&gt; 매일 전체 교체(master)
+- 예인데 테이블이 커서 매일 전체 추출이 어려우면: 바뀌는 컬럼명과 보통 며칠 안에 바뀌는지, 수정일 컬럼 유무
+- 테이블 건수와 일 증가량:</code></pre>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="foot__inner">
+    <div class="foot__id">
+      <span class="brand__mark">ZC</span>
+      <span class="ko">최재연 · 데이터 엔지니어</span><span class="en">Jaeyeon Choi · Data Engineer</span>
+    </div>
+    <small>© <span id="year">2026</span> Jaeyeon Choi</small>
+    <div class="foot__links">
+      <a href="index.html">Notes</a>
+      <a href="mailto:moonfg9@gmail.com">Email</a>
+      <a href="https://github.com/Zoe-Choi" rel="me noopener" target="_blank">GitHub</a>
+      <a href="https://www.linkedin.com/in/jaeyeon-choi-614026245" rel="me noopener" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+<script>document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')});</script>
+</body>
+</html>
