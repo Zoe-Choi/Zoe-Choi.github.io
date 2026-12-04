@@ -80,20 +80,6 @@
           <span class="note-row__ex">한국어 문장을 형태소 단위로 쪼개 검색되게 해 주는 OpenSearch 공식 추가 플러그인</span>
         </a>
       </li>
-      <li class="note-row" data-cat="Python · DB">
-        <a href="적재-코드-리팩토링-정리.html">
-          <span class="note-row__meta"><span class="note-row__date">2026-11-17</span><span class="note-row__kind note-row__kind--guide">가이드</span><span class="note-row__cat">Python · DB</span></span>
-          <strong class="note-row__title">실패를 삼키는 코드 정리: 예외 후 None, 빈 값 반환 걷어내기</strong>
-          <span class="note-row__ex">Airflow DAG와 Iceberg 적재 코드에서 "실패 시 None 또는 빈 값 반환 후 계속 진행" 패턴을 조사하고 정리한 기록.</span>
-        </a>
-      </li>
-      <li class="note-row" data-cat="운영 · 모니터링">
-        <a href="dag-실패-sms-알림.html">
-          <span class="note-row__meta"><span class="note-row__date">2026-11-17</span><span class="note-row__kind note-row__kind--guide">가이드</span><span class="note-row__cat">운영 · 모니터링</span></span>
-          <strong class="note-row__title">Airflow DAG 실패 알림을 run당 1건으로 묶기</strong>
-          <span class="note-row__ex">Airflow에서 task 실패마다 나가던 알림을 DAG run당 1건 요약으로 바꾼 기록.</span>
-        </a>
-      </li>
       <li class="note-row" data-cat="Spark · YARN">
         <a href="spark-대체-엔진-검토.html">
           <span class="note-row__meta"><span class="note-row__date">2026-11-04</span><span class="note-row__kind note-row__kind--guide">가이드</span><span class="note-row__cat">Spark · YARN</span></span>
@@ -225,6 +211,13 @@
           <span class="note-row__meta"><span class="note-row__date">2026-10-20</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Iceberg · Lakehouse</span></span>
           <strong class="note-row__title">Hudi vs Iceberg 트레이드오프</strong>
           <span class="note-row__ex">둘 다 object storage 위의 Parquet 파일에 ACID, snapshot, upsert를 얹는 table format. Hudi는 "upsert 적재 파이프라인"이 중심 설계, I…</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="Python · DB">
+        <a href="적재-코드-리팩토링-정리.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-10-19</span><span class="note-row__kind note-row__kind--guide">가이드</span><span class="note-row__cat">Python · DB</span></span>
+          <strong class="note-row__title">실패를 삼키는 코드 정리: 예외 후 None, 빈 값 반환 걷어내기</strong>
+          <span class="note-row__ex">Airflow DAG와 Iceberg 적재 코드에서 "실패 시 None 또는 빈 값 반환 후 계속 진행" 패턴을 조사하고 정리한 기록.</span>
         </a>
       </li>
       <li class="note-row" data-cat="Iceberg · Lakehouse">
@@ -372,6 +365,13 @@
           <span class="note-row__meta"><span class="note-row__date">2026-07-09</span><span class="note-row__kind note-row__kind--concept">개념</span><span class="note-row__cat">Spark · YARN</span></span>
           <strong class="note-row__title">Spark YARN jar 분배와 spark.yarn.jars</strong>
           <span class="note-row__ex">YARN 위 Spark는 실행에 필요한 jar를 워커 컨테이너로 localize하는데, spark.yarn.jars를 HDFS로 지정하면 매 submit마다 하던 로컬 jar 패키징/업로드를 없…</span>
+        </a>
+      </li>
+      <li class="note-row" data-cat="운영 · 모니터링">
+        <a href="dag-실패-sms-알림.html">
+          <span class="note-row__meta"><span class="note-row__date">2026-07-09</span><span class="note-row__kind note-row__kind--guide">가이드</span><span class="note-row__cat">운영 · 모니터링</span></span>
+          <strong class="note-row__title">Airflow DAG 실패 알림을 run당 1건으로 묶기</strong>
+          <span class="note-row__ex">Airflow에서 task 실패마다 나가던 알림을 DAG run당 1건 요약으로 바꾼 기록.</span>
         </a>
       </li>
       <li class="note-row" data-cat="Spark · YARN">
